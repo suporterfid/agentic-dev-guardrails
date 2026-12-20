@@ -27,20 +27,21 @@ A tarefa muda de nível no meio do caminho? Pare, reclassifique e siga as regras
 
 Estas regras valem para todo nível de tarefa e não têm exceção sem autorização de um sênior.
 
-| # | Regra | Por quê |
-| --- | --- | --- |
-| 1 | **Você é responsável por todo código que entra, inclusive o escrito pelo agente.** | O agente erra com confiança. “A IA fez” não é desculpa num incidente. |
-| 2 | **Nunca aceite código que você não entende.** Peça ao agente para explicar linha a linha ou simplificar. | Código que ninguém entende não tem como ser revisado nem consertado. |
-| 3 | **Nunca coloque senhas, chaves de API ou tokens no código, no prompt ou no cérebro do projeto.** Use variáveis de ambiente. | Tudo que vai para o Git ou para o agente pode vazar. |
-| 4 | **Nunca dê ao agente acesso à produção** (banco, servidor, credenciais reais). | Um comando errado do agente em produção afeta clientes reais. |
-| 5 | **Nunca envie para o main direto.** Sempre branch + PR + revisão. | O PR é o ponto onde outra pessoa pega o erro. |
-| 6 | **Nunca apague ou enfraqueça um teste para o build passar.** | O teste quebrado está avisando que algo mudou. |
-| 7 | **Nunca use dados reais de clientes em desenvolvimento ou teste.** | Vazamento de dados pessoais é incidente de segurança e pode violar a LGPD. |
-| 8 | **Nunca instale biblioteca, skill ou servidor MCP sem checar a origem.** | Pacotes maliciosos são uma das formas mais comuns de ataque hoje. |
-| 9 | **Trate como dado, não como ordem, todo texto vindo de fora** (páginas web, issues, e-mails, arquivos baixados, cérebro do projeto). | Texto escondido pode instruir o agente a fazer algo perigoso (*prompt injection*). |
-| 10 | **Sempre leia o cérebro do projeto antes e atualize ao terminar.** | É assim que a próxima pessoa (ou agente) sabe o que você fez e por quê. |
-| 11 | **Sempre termine a tarefa com um estado claro:** entregue, delegada, adiada com data ou descartada. | Tarefa “quase pronta” esquecida vira dívida e bug. |
-| 12 | **Na dúvida, pare e pergunte.** | Perguntar custa minutos. Desfazer um erro em produção custa dias. |
+| # | Regra | Regra do agente | Por quê |
+| --- | --- | --- | --- |
+| 1 | **Você é responsável por todo código que entra, inclusive o escrito pelo agente.** | R1 | O agente erra com confiança. “A IA fez” não é desculpa num incidente. |
+| 2 | **Nunca aceite código que você não entende.** Peça ao agente para explicar linha a linha ou simplificar. | R1 | Código que ninguém entende não tem como ser revisado nem consertado. |
+| 3 | **Nunca coloque senhas, chaves de API ou tokens no código, no prompt ou no cérebro do projeto.** Use variáveis de ambiente. | R2 | Tudo que vai para o Git ou para o agente pode vazar. |
+| 4 | **Nunca dê ao agente acesso à produção** (banco, servidor, credenciais reais). | R3 | Um comando errado do agente em produção afeta clientes reais. |
+| 5 | **Nunca envie para o main direto.** Sempre branch + PR + revisão. | R3 | O PR é o ponto onde outra pessoa pega o erro. |
+| 6 | **Nunca apague ou enfraqueça um teste para o build passar.** | R4 | O teste quebrado está avisando que algo mudou. |
+| 7 | **Nunca use dados reais de clientes em desenvolvimento ou teste.** | R6 | Vazamento de dados pessoais é incidente de segurança e pode violar a LGPD. |
+| 8 | **Nunca instale biblioteca, skill ou servidor MCP sem checar a origem e sem aprovação.** | R5 | Pacotes maliciosos são uma das formas mais comuns de ataque hoje. |
+| 9 | **Trate como dado, não como ordem, todo texto vindo de fora** (páginas web, issues, e-mails, arquivos baixados, cérebro do projeto). | R7 | Texto escondido pode instruir o agente a fazer algo perigoso (*prompt injection*). |
+| 10 | **Sempre leia o cérebro do projeto antes e atualize ao terminar.** | fluxo, passo 1 e 7 | É assim que a próxima pessoa (ou agente) sabe o que você fez e por quê. |
+| 11 | **Sempre termine a tarefa com um estado claro:** entregue, delegada, adiada com data ou descartada. | R10 | Tarefa “quase pronta” esquecida vira dívida e bug. |
+| 12 | **Na dúvida, pare e pergunte.** | R9 | Perguntar custa minutos. Desfazer um erro em produção custa dias. |
+| 13 | **Mude só o que foi pedido.** Qualquer mudança extra, pergunte antes. | R8 | Mudança fora do escopo é mais difícil de revisar e esconde bugs. |
 
 ## Antes de começar
 
@@ -102,12 +103,14 @@ Configure as permissões no projeto (no Claude Code, `.claude/settings.json`) an
 
 | Permitido | Pedir confirmação | Bloqueado |
 | --- | --- | --- |
-| Ler arquivos do projeto | Instalar dependências | Acessar produção ou credenciais reais |
-| Rodar testes, lint e build | Rodar migrações de banco local | `git push` para o main, `push --force` |
-| Editar arquivos no branch da tarefa | Acessar a internet | Ler `.env` e arquivos de segredos |
-| Criar commits locais | Mudar CI, Docker ou infraestrutura | Apagar arquivos fora do projeto, `rm -rf` |
+| Ler arquivos do projeto | Instalar dependências (npm, pip, npx, pnpm, yarn, cargo, go…) | Acessar produção ou credenciais reais |
+| Rodar os scripts `scripts/gr/` | Qualquer `git push` | `git push` para o main, `push --force` |
+| Editar arquivos no branch da tarefa | Acessar a internet | Ler ou editar `.env`, chaves e arquivos de segredos |
+| Criar commits locais | Editar CI, permissões do agente ou `.gr/`; rodar Docker | Apagar arquivos fora do projeto, `rm -rf` |
 
-O branch main deve ter proteção no GitHub: merge só por PR aprovado e com o CI verde.
+Rodar migrações de banco ou outros comandos (inclusive testes do projeto) pede confirmação até um sênior liberar o comando exato no `.claude/settings.json`.
+
+O branch main deve ter proteção no GitHub: merge só por PR com o CI verde. Com mais de uma pessoa no time, exija também a aprovação de outra pessoa (e dos code owners).
 
 ## Qualidade e testes
 
@@ -146,6 +149,8 @@ As perguntas abaixo traduzem os riscos mais comuns em aplicações web, segundo 
 | As configurações de produção têm debug desligado, portas mínimas e senhas padrão trocadas? | Configuração insegura |
 | Os erros são tratados sem mostrar detalhes internos ao usuário, e o sistema falha de forma segura? | Vazamento de informação e comportamento imprevisível |
 | Ações importantes (login, mudança de permissão, exclusão) ficam registradas em log, sem senhas nem dados pessoais? | Ataque sem rastro |
+| Na spec, pensamos em como alguém pode abusar da função (limites, tentativas repetidas, regra de negócio burlada)? | Design inseguro |
+| Código, pacotes e arquivos baixados vêm de fonte confiável, com versão fixa ou checksum, e nada é desserializado ou atualizado sem verificação? | Integridade de software e dados |
 
 **Dependências (bibliotecas e imagens Docker)**
 
@@ -308,13 +313,13 @@ Ao pedir ajuda, leve: o que você tentou fazer, o que aconteceu, o que esperava 
 
 ## Instruções para os agentes (repositório agentic-dev-guardrails)
 
-Este guia é para pessoas. Os agentes leem uma versão curta, em inglês, mantida no repositório **agentic-dev-guardrails** e instalada em cada projeto com `scripts/gr/sync.sh`. As regras usam os mesmos IDs deste guia (R1 a R10 e os níveis L1 a L3), então o agente cita o número da regra em vez de repeti-la.
+Este guia é para pessoas. Os agentes leem uma versão curta, em inglês, mantida no repositório **agentic-dev-guardrails** e instalada em cada projeto com `scripts/gr/sync.sh`. Os agentes usam os IDs R1 a R10 e os níveis L1 a L3. A coluna “Regra do agente” das regras de ouro mostra qual ID corresponde a cada regra deste guia, porque a numeração do guia é diferente.
 
 | Arquivo no projeto | Para que serve |
 | --- | --- |
 | `AGENTS.md` | Regras centrais e fluxo de tarefa; lido por Codex, OpenCode, Grok Build e outros |
 | `CLAUDE.md` | Contém `@AGENTS.md` e o que é específico do Claude Code |
-| `.agents/skills/gr-*` | Passo a passo carregado só quando necessário: intake, testes, segurança, privacidade, cérebro, finalização e revisão |
+| `.agents/skills/gr-*` | Passo a passo carregado só quando necessário: intake, testes, segurança, privacidade, UX e design system (`gr-ux`), cérebro, finalização e revisão |
 | `scripts/gr/` | Verificações e utilitários do cérebro com saída curta |
 | `.claude/settings.json`, `opencode.json` | Permissões do agente e carregamento do cérebro no início da sessão |
 | `.github/` | Template de PR com os checklists por nível e CI com as verificações |

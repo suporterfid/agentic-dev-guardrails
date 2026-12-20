@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- PT-BR guide: golden rules show the matching agent rule (R1–R10) and add rule 13 (R8); skills list includes gr-ux; permission table matches the shipped configs; main protection = PR + green CI (plus approval when the team has more than one person); two new security questions. gr-security adds S8 (insecure design, A06) and S9 (integrity, A08); OWASP mapping per item.
 - ds-lint counts each hard-coded value (not lines), also flags named colors, rem/em font sizes, JS `fontSize`, px/rem spacing; `TOKEN_PATHS` now matches the file path only. **May raise the count in existing projects.** token-budget counts each skill once across `.agents/skills` and `.claude/skills` (`GR_SKILLS_TWICE=1` for tools that load both) and uses characters, not bytes.
 - Portability: sync/drift-check fall back to `shasum -a 256` when GNU `sha256sum` is missing (macOS); the manifest is built NUL-safe, so file names with spaces work.
 - AGENTS task flow: step 5 requires a branch (never main); the fresh-context review is part of step 7 (`gr-finish`) instead of a repeated step 8.

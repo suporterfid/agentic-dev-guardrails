@@ -3,7 +3,7 @@
 | Framework | Use |
 | --- | --- |
 | NIST SSDF (SP 800-218 v1.1; v1.2 draft Dec 2025) | Process: Prepare (PO), Protect (PS), Produce (PW), Respond (RV) |
-| OWASP Top 10:2025 | Baseline web risks; S1–S7 map to A01, A02, A03, A04, A05, A09, A10 |
+| OWASP Top 10:2025 | Baseline web risks; S1 A01/A07 · S2 A05 · S3 A04/A07 · S4 A04 · S5 A02 · S6 A10 · S7 A09 · S8 A06 · S9 A08 · Dependencies A03 |
 | OWASP ASVS (level 2 for SaaS) | Verifiable requirements for reviews and audits |
 | OWASP API Security Top 10 | Every exposed API |
 | OWASP Top 10 for LLM Applications | Products that call LLMs |

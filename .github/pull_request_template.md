@@ -10,7 +10,7 @@ Level: L1 / L2 / L3 · Spec: · ADR: · Issue:
 
 ## L2 — standard (plus L1)
 - [ ] Each acceptance criterion has a test; bug fixes have a regression test
-- [ ] `gr-security` S1–S7 answered; open items fixed
+- [ ] `gr-security` S1–S9 answered; open items fixed
 - [ ] No secrets or real customer data in code, tests or logs (R2, R6)
 - [ ] Docs and `.env.example` updated if behavior or config changed
 - [ ] UI changed: `gr-ux` U1–U10 met; `ds-lint` clean; screenshots (loading, empty, error, 360 px) attached — or "UX: n/a"
