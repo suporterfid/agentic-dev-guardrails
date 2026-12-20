@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.2.0 — 2026-12-20
+- Renamed to agentic-dev-guardrails; published at github.com/suporterfid/agentic-dev-guardrails.
+- README: positioning, what the project is not, compatibility status, enforcement map per rule, roadmap.
+- New drift-check.sh with a checksum baseline written by sync.sh; added to CI.
+- gr-security: package-hallucination (slopsquatting) check; Project CodeGuard as optional companion.
+- gr-intake: writes specs in Spec Kit / OpenSpec format when the project already uses them.
+- Added NOTICE, THIRD_PARTY_NOTICES.md, CONTRIBUTING.md (license policy), SECURITY.md.
+- Added the Portuguese human guide at docs/guide/guia-pt-BR.md.
+
+## 1.1.0 — 2026-12-20
+- New skill gr-ux: UX rules U1–U10 (states, WCAG 2.2 AA, responsive, forms, copy, locale, privacy in UI)
+  and design-system setup guide (tokens, components, patterns, white-label theming).
+- New script ds-lint.sh: flags hard-coded colors, px font sizes and arbitrary Tailwind values (opt-in via .gr/ds.conf).
+- Seeded docs/design/design-system.md; spec template gains a UX section.
+- Design-system changes are L3; review, finish, PR template and CI include UX checks.
+
+## 1.0.0 — 2026-12-20
+- Core rules R1–R10, task levels L1–L3 and task flow in AGENTS.md (managed block).
+- Skills: gr-intake, gr-testing, gr-security, gr-privacy, gr-brain, gr-finish, gr-review.
+- Scripts: check, brain-find, brain-lint, new-entry, log-session, token-budget, brain-required, sync.
+- Configs: Claude Code settings + SessionStart hook, opencode.json, PR template, CI workflow.

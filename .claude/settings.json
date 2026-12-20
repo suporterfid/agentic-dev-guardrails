@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(scripts/gr/check.sh:*)",
+      "Bash(scripts/gr/brain-find.sh:*)",
+      "Bash(scripts/gr/brain-lint.sh:*)",
+      "Bash(scripts/gr/new-entry.sh:*)",
+      "Bash(scripts/gr/log-session.sh:*)",
+      "Bash(scripts/gr/token-budget.sh:*)",
+      "Bash(scripts/gr/ds-lint.sh:*)",
+      "Bash(scripts/gr/drift-check.sh:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(rg:*)"
+    ],
+    "ask": [
+      "Bash(npm install:*)",
+      "Bash(npm i:*)",
+      "Bash(pip install:*)",
+      "Bash(composer require:*)",
+      "Bash(docker:*)",
+      "Bash(git push:*)",
+      "WebFetch"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/secrets/**)",
+      "Read(./node_modules/**)",
+      "Read(./vendor/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(rm -rf:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "head -n 150 brain/INDEX.md 2>/dev/null; echo '[guardrails] Rules: AGENTS.md (R1-R10). Find context: scripts/gr/brain-find.sh <kw>. Finish with skill gr-finish.'"
+          }
+        ]
+      }
+    ]
+  }
+}

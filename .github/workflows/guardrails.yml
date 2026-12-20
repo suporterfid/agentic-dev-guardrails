@@ -1,0 +1,52 @@
+# Managed by agentic-dev-guardrails. Pin third-party actions to a commit SHA in production repos.
+name: guardrails
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # weekly CVE scan, Monday 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    env:
+      TRIVY_VERSION: "0.58.1" # bump periodically
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Brain lint
+        run: scripts/gr/brain-lint.sh
+
+      - name: Token budget
+        run: scripts/gr/token-budget.sh
+
+      - name: Drift check (managed files unchanged)
+        run: scripts/gr/drift-check.sh
+
+      - name: Brain updated on feat/fix
+        if: github.event_name == 'pull_request'
+        env: # passed as env, never interpolated into the script (prevents injection)
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: scripts/gr/brain-required.sh
+
+      - name: Design-system lint (hard-coded UI values)
+        if: hashFiles('.gr/ds.conf') != ''
+        run: scripts/gr/ds-lint.sh
+
+      - name: Vulnerability scan (HIGH/CRITICAL)
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:${TRIVY_VERSION}
+          fs --quiet --severity HIGH,CRITICAL --exit-code 1 .
+
+      - name: Project checks
+        # Runs only when the project defines .gr/checks.sh (install + lint + tests).
+        # Add your toolchain setup step (setup-node, setup-python, setup-php) above this one.
+        if: hashFiles('.gr/checks.sh') != ''
+        run: scripts/gr/check.sh --quick
