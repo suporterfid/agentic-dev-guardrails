@@ -13,7 +13,7 @@ A lean, secure baseline (rules, skills, scripts, CI) for teams building software
 ## Current state
 - v1.2.0 tagged; install path works.
 - Audit 2026-12-20: steps 1–7 of its fix order done (tests, partial PASS, CODEOWNERS, pinned CI, safer sync, dogfooding).
-- Audit items 5, 12, 13 done too. Still open: 11, 14, 16, 18 (TASKS.md Someday).
+- Audit items 5, 12, 13 done too. Item 11 done. Still open: 14, 16, 18 (TASKS.md Someday).
 
 ## This week's focus (max 3)
 - Close remaining audit items → TASKS.md

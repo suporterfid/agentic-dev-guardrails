@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- AGENTS task flow: step 5 requires a branch (never main); the fresh-context review is part of step 7 (`gr-finish`) instead of a repeated step 8.
 - brain-lint checks values inside the frontmatter only: status (active, done, delegated, deferred, dropped, superseded), YYYY-MM-DD date, summary ≤120, known type in its folder, unique id; warns above 40 lines. **May fail existing brains with other values — fix the entries.** new-entry/log-session reject multi-line input. Seeded brain/INDEX.md gets today's date.
 - Permissions: Claude denies reading/editing `.env*` in any folder, `*.key`, SSH keys and more push-to-main/force forms, and asks before npx/pnpm/yarn/bun/uv/cargo/go/gem installs and edits to CI/permission files. OpenCode denies reading/editing secret files and asks before editing CI/permission files. Existing installs: copy the new rules by hand (seeded files are never overwritten).
 - Project seeds (TASKS.md, brain/INDEX.md, AGENTS project section, empty brain/docs folders) now come from `templates/project/`, so this repo's own brain, tasks and ADRs never reach target projects.
