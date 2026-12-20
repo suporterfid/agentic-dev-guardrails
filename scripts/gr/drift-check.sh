@@ -10,6 +10,7 @@ M=.gr/manifest.sha256
 FAIL=0
 if ! grep -v '#gr-block$' "$M" | sha256sum -c --quiet - 2>/dev/null; then
   echo "drift-check: managed files changed or missing (lines above)"
+  echo "Permission configs (.claude/settings.json, opencode.json) changed on purpose? Re-run sync.sh to re-baseline; the PR needs code-owner review."
   FAIL=1
 fi
 want="$(grep '#gr-block$' "$M" | awk '{print $1}')"

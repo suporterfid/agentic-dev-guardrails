@@ -2,6 +2,7 @@
 # Run project checks with compact output (one line per step).
 # Full logs go to .gr/logs/<step>.log; on failure only the last 15 lines are printed.
 # Usage: scripts/gr/check.sh [--quick]   (--quick skips slow audits)
+# RESULT is "PASS (partial)" when no project step (tests/lint) ran; GR_STRICT=1 makes that a failure.
 # Project-specific steps: create .gr/checks.sh (see .gr/checks.example.sh); it replaces stack auto-detection.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 1
@@ -11,10 +12,12 @@ mkdir -p "$LOG"
 QUICK=0
 [ "${1:-}" = "--quick" ] && QUICK=1
 FAIL=0
+RAN=0
 SUMMARY=()
 
 run() { # run <name> <command...>
   local name="$1"; shift
+  case "$name" in *audit*) ;; *) RAN=$((RAN + 1)) ;; esac # dependency audits are not tests/lint
   if "$@" >"$LOG/$name.log" 2>&1; then
     SUMMARY+=("PASS  $name")
   else
@@ -54,6 +57,8 @@ else
   fi
 fi
 
+PROJECT_RAN=$RAN
+
 # Always-on steps
 if has gitleaks; then run secrets gitleaks detect --no-banner --redact; else skip secrets "gitleaks not installed"; fi
 if [ "$QUICK" = 0 ]; then
@@ -63,5 +68,11 @@ if [ -f .gr/ds.conf ]; then run ds-lint scripts/gr/ds-lint.sh; else skip ds-lint
 run brain-lint scripts/gr/brain-lint.sh
 
 printf '%s\n' "${SUMMARY[@]}"
-if [ "$FAIL" = 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi
-exit "$FAIL"
+if [ "$FAIL" = 1 ]; then echo "RESULT: FAIL"; exit 1; fi
+if [ "$PROJECT_RAN" = 0 ]; then
+  echo "RESULT: PASS (partial) - no project test or lint step ran; define them in .gr/checks.sh"
+  [ "${GR_STRICT:-0}" = 1 ] && exit 1
+  exit 0
+fi
+echo "RESULT: PASS"
+exit 0

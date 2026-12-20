@@ -47,6 +47,7 @@ Then:
 4. Projects with UI: fill `docs/design/design-system.md` and copy `.gr/ds.example.conf` to `.gr/ds.conf`.
 5. Run `scripts/gr/token-budget.sh` and `scripts/gr/check.sh`.
 6. Protect `main` on GitHub: pull request and green CI required.
+7. Copy `.gr/CODEOWNERS.example` to `.github/CODEOWNERS`, set the owner, and enable "Require review from Code Owners" so guardrail changes (L3) need a senior.
 
 ## Update
 
@@ -54,7 +55,9 @@ Then:
 scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.2.0 .
 ```
 
-`sync.sh` replaces only managed files: the block between `gr:begin` and `gr:end` in `AGENTS.md`, the `gr-*` skills, `scripts/gr/`, the CI workflow, brain templates and example configs. Project files (`CLAUDE.md`, `TASKS.md`, `brain/` content, settings, PR template, design system) are created once and never overwritten. It records the version in `.gr/VERSION` and a checksum baseline in `.gr/manifest.sha256`; `drift-check.sh` fails CI when managed files are edited locally.
+Preview first with `scripts/gr/sync.sh --dry-run <source> .`; a real sync refuses to run on a git tree with uncommitted changes (so you can undo it with `git restore`/`git stash`; override with `GR_ALLOW_DIRTY=1`).
+
+`sync.sh` replaces only managed files: the block between `gr:begin` and `gr:end` in `AGENTS.md`, the `gr-*` skills, `scripts/gr/`, the CI workflow, brain templates and example configs. Project files (`CLAUDE.md`, `TASKS.md`, `brain/` content, settings, PR template, design system) are created once and never overwritten. It also installs `.gr/LICENSE`, `.gr/NOTICE` and `.gr/THIRD_PARTY_NOTICES.md` for Apache-2.0 attribution. It records the version in `.gr/VERSION` and a checksum baseline in `.gr/manifest.sha256`; `drift-check.sh` fails CI when managed files are edited locally.
 
 ## Layout
 
@@ -73,6 +76,8 @@ docs/guide/guia-pt-BR.md     human guide for junior developers (Portuguese)
 .claude/settings.json        Claude Code permissions + SessionStart hook
 opencode.json                OpenCode permissions
 .github/                     PR template (checklists by level) + CI workflow
+templates/project/           seeds for new projects (TASKS, brain INDEX, AGENTS project section)
+tests/gr/                    script tests (plain bash; run tests/gr/run.sh) — source repo only
 ```
 
 ## How each core rule is enforced

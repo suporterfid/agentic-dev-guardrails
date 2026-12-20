@@ -1,0 +1,12 @@
+# Copy to .github/CODEOWNERS and replace OWNER with a senior's GitHub user or team (e.g. org/seniors).
+# Enable branch protection "Require review from Code Owners" on main, or this file is advisory only.
+# Guardrail files: changing them can weaken every other check (L3).
+AGENTS.md            OWNER
+CLAUDE.md            OWNER
+opencode.json        OWNER
+/.agents/            OWNER
+/.claude/            OWNER
+/.github/            OWNER
+/.gr/                OWNER
+/scripts/gr/         OWNER
+/brain/_templates/   OWNER

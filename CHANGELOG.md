@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Project seeds (TASKS.md, brain/INDEX.md, AGENTS project section, empty brain/docs folders) now come from `templates/project/`, so this repo's own brain, tasks and ADRs never reach target projects.
+- Dogfooding: this repo fills its brain/INDEX, AGENTS project section and TASKS, has a `.claude/skills` mirror, ADR 0001 and an audit lesson.
+- sync.sh: `--dry-run`, refuses a dirty git target (`GR_ALLOW_DIRTY=1` to override), rejects arguments starting with `-`, validates URL scheme and ref, uses `--` before the clone URL, installs `.gr/LICENSE`, `.gr/NOTICE`, `.gr/THIRD_PARTY_NOTICES.md`.
+- CI: actions/checkout pinned by SHA (v6.1.0), `persist-credentials: false`, job timeout; Trivy 0.77.0 pinned by digest and mounted read-only.
+- check.sh prints `RESULT: PASS (partial)` when no project test/lint step ran; `GR_STRICT=1` makes it fail. Dependency audits alone do not count as a project step.
+- Drift baseline now covers `.claude/settings.json` and `opencode.json`; re-run sync.sh to re-baseline intentional changes.
+- New `.gr/CODEOWNERS.example` (managed); source repo has `.github/CODEOWNERS`. Guardrail changes are now L3 (AGENTS.md, guide).
+- Script test suite in `tests/gr/` (plain bash, fake data): `tests/gr/run.sh`. Source repo now has `.gr/checks.sh` (syntax, shellcheck, tests), so CI runs them on every PR.
+- CONTRIBUTING: replaced the broken `bash -n scripts/gr/*.sh` with `scripts/gr/check.sh`.
 - brain-lint prints only file:line for possible secrets/CPF (no longer echoes the matched text into CI logs).
 - sync.sh adds `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key` and `secrets/` to the target .gitignore.
 - sync.sh no longer glues the first appended pattern to a .gitignore without a final newline.
