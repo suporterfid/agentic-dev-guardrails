@@ -1,0 +1,31 @@
+# Source repo only (sync.sh does not install this file): proves the kit works on native Windows with Git Bash (ADR 0003).
+name: windows
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45 # starting processes is slow in Git Bash
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Files are checked out with LF
+        run: |
+          if git ls-files --eol | grep -E 'w/(crlf|mixed)'; then echo "CRLF found in the checkout"; exit 1; fi
+
+      - name: Script tests (Git Bash)
+        run: bash tests/gr/run.sh
+
+      - name: README command works from PowerShell
+        shell: pwsh
+        run: '& "$env:ProgramFiles\Git\bin\bash.exe" scripts/gr/brain-lint.sh'

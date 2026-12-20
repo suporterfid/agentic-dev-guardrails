@@ -50,6 +50,7 @@
       "Bash(uv sync:*)"
     ],
     "deny": [
+      "PowerShell",
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./**/*.pem)",

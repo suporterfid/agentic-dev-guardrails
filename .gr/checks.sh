@@ -4,4 +4,4 @@
 if [ -n "${CI:-}" ]; then GR_REQUIRE="${GR_REQUIRE:-} shellcheck"; fi
 run syntax bash -c 'for f in scripts/gr/*.sh tests/gr/*.sh; do bash -n "$f" || exit 1; done'
 if has shellcheck; then run shellcheck shellcheck -S warning scripts/gr/*.sh tests/gr/*.sh .gr/checks.sh; else skip shellcheck "not installed"; fi
-run script-tests tests/gr/run.sh
+run script-tests bash tests/gr/run.sh

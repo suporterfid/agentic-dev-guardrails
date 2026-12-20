@@ -5,7 +5,9 @@
 #   <source> = local path to an agentic-dev-guardrails checkout, or git URL with optional #tag
 #   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.3.0 .
 # Managed files (always replaced): AGENTS.md block between gr:begin/gr:end, .agents/skills/gr-*,
-#   scripts/gr/, brain/_templates/, .github/workflows/guardrails.yml, .gr/*.example*
+#   .claude/skills/gr-* (copies, so they work on Windows too), scripts/gr/, brain/_templates/,
+#   .github/workflows/guardrails.yml, .gr/*.example*
+# Appended when missing: .gitignore (secrets, logs) and .gitattributes (LF endings for managed files).
 # Drift baseline (.gr/manifest.sha256) also covers .claude/settings.json and opencode.json:
 #   to change them on purpose, edit, then re-run sync.sh to record the new baseline (reviewed via CODEOWNERS).
 # Seeded once (never overwritten): CLAUDE.md, TASKS.md, brain/*, .claude/settings.json,
@@ -13,7 +15,7 @@
 # Also installs .gr/LICENSE, .gr/NOTICE and .gr/THIRD_PARTY_NOTICES.md (Apache-2.0 attribution).
 # Safety: refuses a git target with uncommitted changes (so `git restore`/`git stash` can undo a sync);
 #   --dry-run lists what would change and writes nothing (it does not even create a missing target).
-# Flags (env): GR_NO_CLAUDE_MIRROR=1 skips .claude/skills links; GR_ALLOW_DIRTY=1 skips the clean-tree check.
+# Flags (env): GR_NO_CLAUDE_MIRROR=1 skips the .claude/skills copies; GR_ALLOW_DIRTY=1 skips the clean-tree check.
 set -euo pipefail
 
 DRY=0
@@ -130,7 +132,7 @@ for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do [ -f "$SRC/$f" ] && install_a
 
 if [ "$DRY" = 1 ]; then
   seed_project
-  log "would update" "AGENTS.md (managed block), .claude/skills/gr-*, .gitignore, .gr/manifest.sha256"
+  log "would update" "AGENTS.md (managed block), .claude/skills/gr-*, .gitignore, .gitattributes, .gr/manifest.sha256"
   echo "dry-run: no files changed (version $VERSION)"
   exit 0
 fi
@@ -157,45 +159,65 @@ rm -f "$BLOCK"
 # 3. Seeded files
 seed_project
 
-# 4. Claude Code reads .claude/skills: mirror gr-* skills as links (copies if links fail)
+# 4. Claude Code reads .claude/skills: mirror gr-* skills as copies. Git on Windows checks links out as
+#    plain text files, which hides the skills; drift-check covers the copies (ADR 0003).
 if [ "${GR_NO_CLAUDE_MIRROR:-0}" != 1 ]; then
   mkdir -p "$TARGET/.claude/skills"
   for skill in "$SRC"/.agents/skills/gr-*; do
     name="$(basename "$skill")"
     rm -rf "$TARGET/.claude/skills/$name"
-    if ! ln -s "../../.agents/skills/$name" "$TARGET/.claude/skills/$name" 2>/dev/null; then
-      cp -R "$TARGET/.agents/skills/$name" "$TARGET/.claude/skills/$name"
-    fi
+    cp -R "$TARGET/.agents/skills/$name" "$TARGET/.claude/skills/$name"
   done
-  log linked ".claude/skills/gr-*"
+  log updated ".claude/skills/gr-* (copies)"
 fi
 
 # 5. Housekeeping
-touch "$TARGET/.gitignore"
-# Add a missing final newline so the first appended pattern is not glued to the last line.
-if [ -s "$TARGET/.gitignore" ] && [ -n "$(tail -c1 "$TARGET/.gitignore")" ]; then echo >> "$TARGET/.gitignore"; fi
+add_line() { # add_line <file> <line>: append the line unless it is there (a CRLF file counts as a match)
+  touch "$TARGET/$1"
+  if tr -d '\r' < "$TARGET/$1" | grep -xF -- "$2" >/dev/null; then return; fi
+  # Add a missing final newline so the appended line is not glued to the last one.
+  if [ -s "$TARGET/$1" ] && [ -n "$(tail -c1 "$TARGET/$1")" ]; then echo >> "$TARGET/$1"; fi
+  echo "$2" >> "$TARGET/$1"; log updated "$1 ($2)"
+}
 # Keep logs and common secret files out of git (a secret found by CI after push has already leaked).
 for pat in '.gr/logs/' '.env' '.env.*' '!.env.example' '*.pem' '*.key' 'secrets/'; do
-  grep -qxF -- "$pat" "$TARGET/.gitignore" || { echo "$pat" >> "$TARGET/.gitignore"; log updated ".gitignore ($pat)"; }
+  add_line .gitignore "$pat"
+done
+# Same bytes on every OS: CRLF breaks the scripts on Linux/WSL and changes the checksums below.
+for pat in '/AGENTS.md text eol=lf' '/scripts/gr/** text eol=lf' '/.agents/skills/gr-*/** text eol=lf' \
+           '/.claude/skills/gr-*/** text eol=lf' '/.claude/settings.json text eol=lf' '/opencode.json text eol=lf' \
+           '/.github/workflows/guardrails.yml text eol=lf' '/.gr/** text=auto eol=lf' '/brain/** text=auto eol=lf'; do
+  add_line .gitattributes "$pat"
 done
 mkdir -p "$TARGET/.gr"
 echo "$VERSION" > "$TARGET/.gr/VERSION"
 chmod +x "$TARGET"/scripts/gr/*.sh
 (
   cd "$TARGET"
+  LIST="$(mktemp)"; trap 'rm -f "$LIST"' EXIT
   {
     # NUL-separated so file names with spaces survive.
     find .agents/skills -path '*/gr-*' -type f -print0
+    if [ "${GR_NO_CLAUDE_MIRROR:-0}" != 1 ]; then find .claude/skills -path '*/gr-*' -type f -print0; fi
     find scripts/gr brain/_templates -type f -print0 2>/dev/null
     printf '%s\0' .github/workflows/guardrails.yml .gr/checks.example.sh .gr/ds.example.conf .gr/CODEOWNERS.example
     for f in .gr/LICENSE .gr/NOTICE .gr/THIRD_PARTY_NOTICES.md; do [ -f "$f" ] && printf '%s\0' "$f"; done
     # Seeded permission configs: baseline is the project's current copy, so weakening them shows as drift.
     for f in .claude/settings.json opencode.json; do [ -f "$f" ] && printf '%s\0' "$f"; done
-  } | LC_ALL=C sort -z | xargs -0 "${SHA[@]}" > .gr/manifest.sha256
+  } | LC_ALL=C sort -z > "$LIST"
+  # A source or project checked out with CRLF must not leak into the installed files.
+  while IFS= read -r -d '' f; do
+    tr -d '\r' < "$f" > "$f.gr-lf"; cat "$f.gr-lf" > "$f"; rm -f "$f.gr-lf" # cat keeps the file mode
+  done < <({ cat "$LIST"; printf 'AGENTS.md\0'; } | xargs -0 grep -lU --null $'\r' || true)
+  # Windows prints "hash *file"; use the two-space form everywhere so the manifest does not change by OS.
+  xargs -0 "${SHA[@]}" < "$LIST" | sed 's/^\([0-9a-f]*\) \*/\1  /' > .gr/manifest.sha256
   printf '%s  AGENTS.md#gr-block\n' \
     "$(sed -n '/<!-- gr:begin/,/<!-- gr:end -->/p' AGENTS.md | "${SHA[@]}" | awk '{print $1}')" >> .gr/manifest.sha256
 )
 log updated ".gr/manifest.sha256 (drift baseline)"
 log version "$VERSION"
+if [ "$(git -C "$TARGET" config --get core.fileMode 2>/dev/null)" = false ]; then
+  echo "Windows: Git does not record the executable bit here; stage the scripts with: git add --chmod=+x scripts/gr/*.sh"
+fi
 echo "Review with: git status && git diff (the target was clean, so git restore/stash can undo this sync)"
 echo "Next: fill 'Project-specific' in AGENTS.md and brain/INDEX.md, then run scripts/gr/token-budget.sh"

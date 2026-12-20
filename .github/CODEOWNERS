@@ -4,6 +4,7 @@ AGENTS.md            @suporterfid
 CLAUDE.md            @suporterfid
 opencode.json        @suporterfid
 /.agents/            @suporterfid
+/.gitattributes       @suporterfid
 /.claude/            @suporterfid
 /.github/            @suporterfid
 /.gr/                @suporterfid

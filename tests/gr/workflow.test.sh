@@ -13,6 +13,8 @@ check "checkout does not persist credentials" 'grep -q "persist-credentials: fal
 check "trivy image pinned by digest" 'grep -qE "aquasec/trivy:[0-9.]+@sha256:[0-9a-f]{64}" "$WF"'
 check "source mounted read-only" 'grep -q "/src:ro" "$WF"'
 check "job has a timeout" 'grep -q "timeout-minutes:" "$WF"'
+check "CI calls scripts through bash (Windows commits drop the executable bit)" '! grep -qE "run: scripts/gr/" "$WF" && grep -q "run: bash scripts/gr/check.sh" "$WF"'
+check "CI warns when no application checks are configured" 'grep -q "::warning::No .gr/checks.sh" "$WF"'
 check "no pull_request_target" '! grep -q "pull_request_target" "$WF"'
 check "GR_REQUIRE comes from a repo variable via env" 'grep -q "GR_REQUIRE: \${{ vars.GR_REQUIRE }}" "$WF"'
 check "GR_REQUIRE without .gr/checks.sh fails the job" 'grep -q "vars.GR_REQUIRE != .* hashFiles(.\.gr/checks\.sh.) == " "$WF"'

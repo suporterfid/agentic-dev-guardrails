@@ -1,6 +1,6 @@
 # Guardrails para desenvolvimento com agentes de IA
 
-Versão 1.2.0 · dezembro de 2026 · Instruções para os agentes (em inglês): [AGENTS.md](../../AGENTS.md)
+Versão 1.3.0 · dezembro de 2026 · Instruções para os agentes (em inglês): [AGENTS.md](../../AGENTS.md)
 
 Este guia diz o que você **sempre** faz, o que **nunca** faz e quando **para e pede ajuda** ao trabalhar com agentes de IA como Claude Code e Codex. Você não precisa conhecer os conceitos antes: cada termo técnico está explicado no Glossário, no fim.
 
@@ -22,6 +22,53 @@ O nível define quanto cuidado a tarefa exige. Na dúvida entre dois níveis, es
 | Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior que não seja o autor antes de começar e antes do merge (sem essa pessoa, a tarefa fica pendente: trabalhe em branch, não chame de aprovada), opções de solução comparadas, triagem de dados pessoais |
 
 A tarefa muda de nível no meio do caminho? Pare, reclassifique e siga as regras do novo nível.
+
+## Primeiro treino (guiado)
+
+Treine num repositório descartável, com dados inventados, antes de mexer em código real. Você precisa do Git e do Bash. **No Windows**, instale o [Git for Windows](https://git-scm.com/download/win) e rode tudo na janela do **Git Bash** (o WSL também serve).
+
+Baixe o kit. O primeiro comando dá erro se a versão não existir:
+
+```bash
+git ls-remote --exit-code --tags https://github.com/suporterfid/agentic-dev-guardrails.git refs/tags/v1.3.0
+git clone --depth 1 --branch v1.3.0 https://github.com/suporterfid/agentic-dev-guardrails.git /tmp/adg
+```
+
+Crie o repositório de treino, guarde a instalação como primeiro commit (é a base de comparação) e escreva um teste de verdade:
+
+<!-- practice:begin -->
+```bash
+git init -b main practice && cd practice
+bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .
+git add -A && git add --chmod=+x scripts/gr/*.sh
+git commit -m "chore: install guardrails"
+git switch -c feat/greeting
+mkdir -p tests
+echo 'greet() { echo "Hello, $1!"; }' > greet.sh
+echo 'source greet.sh && [ "$(greet Ana)" = "Hello, Ana!" ]' > tests/greet.test.sh
+echo 'run unit bash tests/greet.test.sh' > .gr/checks.sh
+GR_STRICT=1 bash scripts/gr/check.sh --quick
+```
+<!-- practice:end -->
+
+Resultado esperado (a linha `secrets` mostra `PASS` se você tem o gitleaks):
+
+```
+PASS  unit
+SKIP  secrets  (gitleaks not installed)
+N/A   ds-lint  (no .gr/ds.conf)
+PASS  brain-lint
+RESULT: PASS (1 skipped: secrets)
+```
+
+Agora estrague o `greet.sh` de propósito, rode o último comando de novo e veja `RESULT: FAIL`. Desfaça e faça o commit. Depois peça ao agente uma mudança pequena, com teste, e confira cada passo:
+
+1. **Proposta:** o agente diz o nível e o plano. O plano é o que você pediu?
+2. **Diff:** rode `git status --short` (`??` marca arquivo novo, que o `git diff` não mostra), depois `git add -A` e `git diff --staged`. Você sabe explicar cada linha?
+3. **Testes:** rode `scripts/gr/check.sh` você mesmo e leia também as linhas `SKIP` e `N/A`.
+4. **Revisão:** peça o `gr-review` em sessão nova. É conselho, não aprovação.
+
+Se o agente pedir senha, token ou arquivo `.env`, pare e não cole nada.
 
 ## Regras de ouro
 
@@ -103,7 +150,7 @@ Configure as permissões no projeto (no Claude Code, `.claude/settings.json`) an
 
 | Permitido | Pedir confirmação | Bloqueado |
 | --- | --- | --- |
-| Ler arquivos do projeto | Instalar dependências (npm, pip, npx, pnpm, yarn, cargo, go…) | Acessar produção ou credenciais reais |
+| Ler arquivos do projeto | Instalar dependências (npm, pip, npx, pnpm, yarn, cargo, go…) | Acessar produção ou credenciais reais; usar a ferramenta PowerShell (no Windows o agente usa o Git Bash) |
 | Rodar os scripts `scripts/gr/` | Qualquer `git push` (no OpenCode: bloqueado) | `git push` para o main, `push --force` |
 | Editar arquivos no branch da tarefa | Acessar a internet | Ler ou editar `.env`, chaves e arquivos de segredos |
 | Ver `git status`, `git diff` e `git log` | Criar commits; editar CI, permissões do agente ou `.gr/`; rodar Docker | Apagar arquivos fora do projeto, `rm -rf` |
@@ -323,6 +370,8 @@ Este guia é para pessoas. Os agentes leem uma versão curta, em inglês, mantid
 | `scripts/gr/` | Verificações e utilitários do cérebro com saída curta |
 | `.claude/settings.json`, `opencode.json` | Permissões do agente e carregamento do cérebro no início da sessão |
 | `.github/` | Template de PR com os checklists por nível e CI com as verificações |
+
+**Ao atualizar o kit**, rode o `sync.sh` da nova versão e confira à mão os arquivos que ele nunca sobrescreve: as caixas de revisão do `.github/pull_request_template.md` e as regras do `.claude/settings.json` e do `opencode.json`. No Windows, inclua os scripts com `git add --chmod=+x scripts/gr/*.sh`.
 
 Para mudar uma regra, altere o repositório agentic-dev-guardrails, publique uma nova versão e rode o `sync.sh` nos projetos. Não edite o bloco entre `gr:begin` e `gr:end` direto no projeto.
 

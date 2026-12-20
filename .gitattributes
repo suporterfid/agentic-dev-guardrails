@@ -1,0 +1,2 @@
+# Scripts, rules and checksums must be identical on Windows, macOS and Linux (ADR 0003).
+* text=auto eol=lf

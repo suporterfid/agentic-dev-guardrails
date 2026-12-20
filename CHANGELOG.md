@@ -3,6 +3,18 @@
 ## Unreleased
 
 ## 1.3.0 — 2026-12-20
+Release status: L3 changes, **pending independent human review** (one maintainer; see ADR 0002 and 0003).
+
+Windows support (ADR 0003) and third audit (base 8bec9ae):
+- Native Windows works with Git Bash: `.gitattributes` forces LF here and for managed files in target projects; sync.sh converts CRLF and writes the same manifest on every OS; a `windows` workflow tests it (source repo only).
+- `.claude/skills/gr-*` are copies instead of links, also on Linux and macOS, and are part of the drift baseline. **The next sync replaces existing links.**
+- CI and check.sh call scripts with `bash`; on Windows, sync.sh tells you to stage the executable bit.
+- Claude Code denies the PowerShell tool, which `Bash(...)` rules do not cover. Existing installs: copy the rule by hand.
+- `GR_STRICT=1` with no project test or lint step now prints `RESULT: FAIL` and the reason (it printed PASS and exited 1).
+- The CI job warns when `.gr/checks.sh` is missing, because the application's tests did not run.
+- README and PT-BR guide: opening for each audience, a copy-paste practice block that a test runs, how to review new files, Windows section, files to migrate by hand, a tag check that fails when the tag is missing. CONTRIBUTING has a release checklist.
+- New recipe for read-only external context: docs/guide/external-context.md.
+
 Second audit (base 1e22121):
 - sync.sh `--dry-run` no longer creates a missing target folder (tests for missing absolute and relative targets).
 - check.sh: RESULT names skipped steps (`RESULT: PASS (2 skipped: secrets, trivy)`); new `N/A` state for steps not configured (ds-lint without `.gr/ds.conf`, missing npm scripts); `GR_REQUIRE="<steps>"` fails the run unless each named step ran (skipped, N/A, left out by `--quick` or misspelled all fail). CI passes the repository variable `GR_REQUIRE` and fails when it is set without `.gr/checks.sh`. **Scripts that match `RESULT: PASS` exactly may need `RESULT: PASS*`.**
