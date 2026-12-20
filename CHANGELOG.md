@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- sync.sh: `--dry-run`, refuses a dirty git target (`GR_ALLOW_DIRTY=1` to override), rejects arguments starting with `-`, validates URL scheme and ref, uses `--` before the clone URL, installs `.gr/LICENSE`, `.gr/NOTICE`, `.gr/THIRD_PARTY_NOTICES.md`.
 - CI: actions/checkout pinned by SHA (v6.1.0), `persist-credentials: false`, job timeout; Trivy 0.77.0 pinned by digest and mounted read-only.
 - check.sh prints `RESULT: PASS (partial)` when no project test/lint step ran; `GR_STRICT=1` makes it fail.
 - Drift baseline now covers `.claude/settings.json` and `opencode.json`; re-run sync.sh to re-baseline intentional changes.

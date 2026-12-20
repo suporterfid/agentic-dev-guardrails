@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install or update agentic-dev-guardrails in a project.
 # Usage:
-#   scripts/gr/sync.sh <source> [target-dir]
+#   scripts/gr/sync.sh [--dry-run] <source> [target-dir]
 #   <source> = local path to an agentic-dev-guardrails checkout, or git URL with optional #tag
 #   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.2.0 .
 # Managed files (always replaced): AGENTS.md block between gr:begin/gr:end, .agents/skills/gr-*,
@@ -10,11 +10,19 @@
 #   to change them on purpose, edit, then re-run sync.sh to record the new baseline (reviewed via CODEOWNERS).
 # Seeded once (never overwritten): CLAUDE.md, TASKS.md, brain/*, .claude/settings.json,
 #   opencode.json, .github/pull_request_template.md, docs/design/design-system.md
-# Flags (env): GR_NO_CLAUDE_MIRROR=1 skips .claude/skills links.
+# Also installs .gr/LICENSE, .gr/NOTICE and .gr/THIRD_PARTY_NOTICES.md (Apache-2.0 attribution).
+# Safety: refuses a git target with uncommitted changes (so `git restore`/`git stash` can undo a sync);
+#   --dry-run lists what would change and writes nothing.
+# Flags (env): GR_NO_CLAUDE_MIRROR=1 skips .claude/skills links; GR_ALLOW_DIRTY=1 skips the clean-tree check.
 set -euo pipefail
 
-SRC_ARG="${1:?usage: sync.sh <source-path|git-url[#ref]> [target-dir]}"
+DRY=0
+if [ "${1:-}" = "--dry-run" ]; then DRY=1; shift; fi
+SRC_ARG="${1:?usage: sync.sh [--dry-run] <source-path|git-url[#ref]> [target-dir]}"
 TARGET_ARG="${2:-.}"
+# Arguments starting with "-" would be read by git/cp as options (argument injection).
+case "$SRC_ARG" in -*) echo "refusing argument that starts with '-'"; exit 2 ;; esac
+case "$TARGET_ARG" in -*) echo "refusing argument that starts with '-'"; exit 2 ;; esac
 TMP=""
 cleanup() { if [ -n "$TMP" ]; then rm -rf "$TMP"; fi; }
 trap cleanup EXIT
@@ -25,11 +33,13 @@ else
   URL="${SRC_ARG%%#*}"
   REF=""
   if [[ "$SRC_ARG" == *#* ]]; then REF="${SRC_ARG#*#}"; fi
+  [[ "$URL" =~ ^(https://|ssh://|git@|file://) ]] || { echo "source must be a local directory or an https/ssh/file git URL: $URL"; exit 2; }
+  [[ -z "$REF" || "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || { echo "invalid ref: $REF"; exit 2; }
   TMP="$(mktemp -d)"
   if [ -n "$REF" ]; then
-    git clone -q --depth 1 --branch "$REF" "$URL" "$TMP/src"
+    git clone -q --depth 1 --branch "$REF" -- "$URL" "$TMP/src"
   else
-    git clone -q --depth 1 "$URL" "$TMP/src"
+    git clone -q --depth 1 -- "$URL" "$TMP/src"
   fi
   SRC="$TMP/src"
 fi
@@ -38,10 +48,17 @@ TARGET="$(cd "$TARGET_ARG" && pwd)"
 [ "$SRC" != "$TARGET" ] || { echo "source and target are the same directory"; exit 1; }
 [ -f "$SRC/AGENTS.md" ] && [ -d "$SRC/.agents/skills" ] || { echo "not an agentic-dev-guardrails source: $SRC"; exit 1; }
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
+if [ "$DRY" = 0 ] && [ "${GR_ALLOW_DIRTY:-0}" != 1 ] && git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if [ -n "$(git -C "$TARGET" status --porcelain)" ]; then
+    echo "target has uncommitted changes: commit or stash them first (so this sync can be undone), or set GR_ALLOW_DIRTY=1"
+    exit 1
+  fi
+fi
 
 log() { printf '%-8s %s\n' "$1" "$2"; }
 
 replace_path() { # replace_path <rel-path>: copy file or dir from SRC over TARGET
+  if [ "$DRY" = 1 ]; then if [ -e "$TARGET/$1" ]; then log "would update" "$1"; else log "would create" "$1"; fi; return; fi
   rm -rf "${TARGET:?}/$1"
   mkdir -p "$(dirname "$TARGET/$1")"
   cp -R "$SRC/$1" "$TARGET/$1"
@@ -49,6 +66,7 @@ replace_path() { # replace_path <rel-path>: copy file or dir from SRC over TARGE
 }
 seed_path() { # seed_path <rel-path>: copy only if missing
   if [ -e "$TARGET/$1" ]; then log kept "$1"; return; fi
+  if [ "$DRY" = 1 ]; then log "would create" "$1"; return; fi
   mkdir -p "$(dirname "$TARGET/$1")"
   cp -R "$SRC/$1" "$TARGET/$1"
   log created "$1"
@@ -62,6 +80,20 @@ replace_path .gr/checks.example.sh
 replace_path .gr/ds.example.conf
 replace_path .gr/CODEOWNERS.example
 if [ -d "$TARGET/brain" ]; then replace_path brain/_templates; fi
+
+install_as() { # install_as <src-rel> <target-rel>
+  if [ "$DRY" = 1 ]; then log "would update" "$2"; return; fi
+  mkdir -p "$(dirname "$TARGET/$2")"; cp "$SRC/$1" "$TARGET/$2"; log updated "$2"
+}
+for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do [ -f "$SRC/$f" ] && install_as "$f" ".gr/$f"; done
+
+if [ "$DRY" = 1 ]; then
+  for p in CLAUDE.md TASKS.md brain .claude/settings.json opencode.json .github/pull_request_template.md \
+           docs/adr docs/specs docs/privacy docs/security/ai-tooling.md docs/design/design-system.md; do seed_path "$p"; done
+  log "would update" "AGENTS.md (managed block), .claude/skills/gr-*, .gitignore, .gr/manifest.sha256"
+  echo "dry-run: no files changed (version $VERSION)"
+  exit 0
+fi
 
 # 2. AGENTS.md: replace only the managed block, keep project-specific content
 BLOCK="$(mktemp)"
@@ -118,6 +150,7 @@ chmod +x "$TARGET"/scripts/gr/*.sh
     find .agents/skills -path '*/gr-*' -type f
     find scripts/gr brain/_templates -type f 2>/dev/null
     printf '%s\n' .github/workflows/guardrails.yml .gr/checks.example.sh .gr/ds.example.conf .gr/CODEOWNERS.example
+    for f in .gr/LICENSE .gr/NOTICE .gr/THIRD_PARTY_NOTICES.md; do [ -f "$f" ] && echo "$f"; done
     # Seeded permission configs: baseline is the project's current copy, so weakening them shows as drift.
     for f in .claude/settings.json opencode.json; do [ -f "$f" ] && echo "$f"; done
   } | sort | xargs sha256sum > .gr/manifest.sha256
@@ -126,4 +159,5 @@ chmod +x "$TARGET"/scripts/gr/*.sh
 )
 log updated ".gr/manifest.sha256 (drift baseline)"
 log version "$VERSION"
+echo "Review with: git status && git diff (the target was clean, so git restore/stash can undo this sync)"
 echo "Next: fill 'Project-specific' in AGENTS.md and brain/INDEX.md, then run scripts/gr/token-budget.sh"
