@@ -13,11 +13,10 @@ A lean, secure baseline (rules, skills, scripts, CI) for teams building software
 ## Current state
 - v1.2.0 tagged; install path works.
 - Audit 2026-12-20: steps 1–7 of its fix order done (tests, partial PASS, CODEOWNERS, pinned CI, safer sync, dogfooding).
-- Audit items 5, 12, 13 done too. Item 11 done. Still open: 14, 16, 18 (TASKS.md Someday).
+- Audit items 5, 12, 13 done too. Items 11, 14, 16, 18 done; all 18 audit findings addressed. main protected (PR + `guardrails` check).
 
 ## This week's focus (max 3)
-- Close remaining audit items → TASKS.md
-- Protect main (PR + green CI, no approvals) → TASKS.md
+- Release the audit fixes as v1.3.0 (VERSION, CHANGELOG, tag) → CHANGELOG.md
 
 ## Active milestones
 - 2026-12-20 v1.2.0 released → CHANGELOG.md
@@ -27,7 +26,7 @@ A lean, secure baseline (rules, skills, scripts, CI) for teams building software
 - Changes to guardrail files are L3 → AGENTS.md
 
 ## Open risks
-- main is unprotected until the owner enables it; CODEOWNERS stays advisory (solo maintainer) — owner suporterfid
+- CODEOWNERS stays advisory while the repo has one maintainer — owner suporterfid
 
 ## Active entries
 - brain/lessons/2026-12-20-audit-2026-12.md — audit findings and what they taught

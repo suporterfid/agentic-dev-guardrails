@@ -14,6 +14,9 @@ Code (based on OWASP Top 10:2025)
 - S5 Prod config: debug off, minimal ports, no default credentials, security headers.
 - S6 Errors are handled; users never see stack traces or internal details; fail closed.
 - S7 Security events (login, permission change, deletion) are logged without secrets or personal data.
+- S8 L3 spec lists abuse cases and limits (rate limits, retries, business-rule abuse); design reviewed.
+- S9 Code, packages, CI actions and downloads come from trusted sources, pinned or checksum-verified;
+  no untrusted deserialization or unverified auto-update.
 
 Dependencies
 - New dependency → ask first (R5). Check: maintained, widely used, license OK, no known CVEs, avoidable?

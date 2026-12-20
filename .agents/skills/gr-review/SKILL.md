@@ -13,7 +13,7 @@ Check
 2. Acceptance criteria ↔ tests: each AC has a test that would fail if the code were wrong.
 3. Red flags: deleted/skipped tests, empty catch, hard-coded values or credentials, new dependency,
    widened permissions, disabled lint rules, TODO without a task, debug code.
-4. Security S1–S7 from `gr-security`; privacy P1–P7 from `gr-privacy` if personal data is involved;
+4. Security S1–S9 from `gr-security`; privacy P1–P7 from `gr-privacy` if personal data is involved;
    UX U1–U10 from `gr-ux` if the UI changed (hard-coded values, missing states, a11y).
 5. Brain and docs updated when behavior changed.
 

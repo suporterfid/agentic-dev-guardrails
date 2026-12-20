@@ -10,6 +10,14 @@ check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 flow="$(sed -n '/^## Task flow/,/^## /p' AGENTS.md)"
 check "task flow requires a branch" 'grep -qi "branch, never on main" <<< "$flow"'
 check "gr-review named once in task flow" '[ "$(grep -o "gr-review" <<< "$flow" | wc -l)" -eq 1 ]'
+G=docs/guide/guia-pt-BR.md
+rules="$(sed -n '/^## Regras de ouro/,/^## /p' "$G")"
+for r in R1 R2 R3 R4 R5 R6 R7 R8 R9 R10; do
+  check "guide golden rules map $r" 'grep -qE "\| $r \|" <<< "$rules"'
+done
+check "guide mentions gr-ux" 'grep -q "gr-ux" "$G"'
+check "security items S1-S9 consistent" '[ "$(grep -c "^- S[1-9] " .agents/skills/gr-security/SKILL.md)" = 9 ] && ! grep -rq "S1–S7" .agents .github "$G"'
+check "every S item mapped to OWASP" 'for i in 1 2 3 4 5 6 7 8 9; do grep -q "S$i A" .agents/skills/gr-security/references/frameworks.md || exit 1; done'
 check "managed block markers intact" 'grep -q "<!-- gr:begin" AGENTS.md && grep -q "<!-- gr:end -->" AGENTS.md'
 [ "$FAIL" = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"
 exit "$FAIL"
