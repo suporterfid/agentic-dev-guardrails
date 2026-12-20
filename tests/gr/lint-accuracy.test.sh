@@ -19,9 +19,16 @@ cat > src/a.css <<'CSS'
 /* theme note: background: #fff */
 CSS
 printf 'const s = { fontSize: 14 };\n' > src/b.tsx
+cat > src/c.css <<'CSS'
+.c { margin: 0 16px; padding: 8px 16px; gap: 1.0rem; margin-top: -8px; color: Red; }
+#add { display: block; }
+CSS
+printf '<a href="#cafe">x</a>\n' > src/d.html
+printf "const t = { color: 'red' };\n" > src/e.tsx
 printf ':root { --fg: #111111; }\n' > src/tokens/colors.css
 out="$(GR_DS_LIST=1 scripts/gr/ds-lint.sh)"
-check "counts each value (color, padding, font-size, #fff, fontSize = 5)" 'grep -q "ds-lint: 5 hard-coded values" <<< "$out"'
+check "counts each value (a.css 4, b.tsx 1, c.css 6, e.tsx 1 = 12)" 'grep -q "ds-lint: 12 hard-coded values" <<< "$out"'
+check "id selector and href anchor are not colors" '! grep -qE "#add|#cafe" <<< "$out"'
 check "token file path is excluded" '! grep -q "src/tokens/colors.css" <<< "$out"'
 check "line mentioning theme is still checked" 'grep -q "theme note" <<< "$out"'
 check "margin 0 and var() are not flagged" '! grep -q "margin: 0; gap" <<< "$out"'

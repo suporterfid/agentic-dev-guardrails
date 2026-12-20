@@ -17,18 +17,25 @@ dirs=()
 for d in $SRC_DIRS; do [ -d "$d" ] && dirs+=("$d"); done
 if [ "${#dirs[@]}" -eq 0 ]; then echo "ds-lint: no UI source folders found (set SRC_DIRS in .gr/ds.conf)"; exit 0; fi
 
-RE='#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\('
-RE+='|\b(color|background|background-color|border-color|fill|stroke)[[:space:]]*:[[:space:]]*(red|blue|green|black|white|gray|grey|orange|yellow|purple|pink|navy|teal)\b'
-RE+='|font-size:[[:space:]]*[0-9.]+(px|rem|em)|fontSize:[[:space:]]*["'"'"']?[0-9.]+'
-RE+='|\b(margin|padding|gap)(-[a-z]+)?:[[:space:]]*[0-9]*\.?[1-9][0-9]*(px|rem)'
-RE+='|\b(text|bg|border|p|px|py|m|mx|my|w|h|gap|rounded|shadow)-\[[^]]+\]'
-matches="$(grep -rnIE \
+Q="[\"']?"
+# Values (case-insensitive). Hex only after ":", "(" or "," so CSS id selectors and href="#x" are not colors.
+VAL="(:|\(|,)[[:space:]]*${Q}#[0-9a-f]{3,8}\b|rgba?\(|hsla?\("
+VAL+="|\b(color|background|background-color|border-color|fill|stroke)[[:space:]]*:[[:space:]]*${Q}(red|blue|green|black|white|gray|grey|orange|yellow|purple|pink|navy|teal)\b"
+VAL+="|font-size:[[:space:]]*[0-9.]+(px|rem|em)|fontSize:[[:space:]]*${Q}[0-9.]+"
+VAL+='|\b(text|bg|border|p|px|py|m|mx|my|w|h|gap|rounded|shadow)-\[[^]]+\]'
+# Spacing declarations with at least one non-zero px/rem value; each value is counted.
+SPACE='\b(margin|padding|gap)(-[a-z]+)?[[:space:]]*:[^;}]*[0-9.]*[1-9][0-9.]*(px|rem)'
+matches="$(grep -rnIiE \
   --include='*.css' --include='*.scss' --include='*.less' --include='*.ts' --include='*.tsx' \
   --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' --include='*.html' --include='*.php' \
   --exclude-dir=node_modules --exclude-dir=vendor --exclude-dir=dist --exclude-dir=build \
-  "$RE" "${dirs[@]}" | awk -F: -v re="$TOKEN_PATHS" '$1 !~ re' || true)"
-# TOKEN_PATHS applies to the file path only (a line that merely mentions "theme" is still checked).
-count="$(printf '%s\n' "$matches" | cut -d: -f3- | grep -oE "$RE" | grep -c . || true)"
+  "$VAL|$SPACE" "${dirs[@]}" | awk -F: -v re="$TOKEN_PATHS" '$1 !~ re' || true)"
+# TOKEN_PATHS is matched against the file path only (substring regex; a line that mentions "theme" is still checked).
+content="$(printf '%s\n' "$matches" | cut -d: -f3-)"
+n_val="$(printf '%s\n' "$content" | grep -oiE "$VAL" | grep -c . || true)"
+n_space="$(printf '%s\n' "$content" | grep -oiE '\b(margin|padding|gap)(-[a-z]+)?[[:space:]]*:[^;}]*' \
+  | grep -oE -- '-?[0-9]*\.?[0-9]+(px|rem)' | grep -cvE -- '^-?0*\.?0+(px|rem)$' || true)"
+count=$((n_val + n_space))
 
 if [ "${GR_DS_LIST:-0}" = 1 ]; then
   printf '%s\n' "$matches"

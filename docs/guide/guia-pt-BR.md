@@ -104,9 +104,9 @@ Configure as permissões no projeto (no Claude Code, `.claude/settings.json`) an
 | Permitido | Pedir confirmação | Bloqueado |
 | --- | --- | --- |
 | Ler arquivos do projeto | Instalar dependências (npm, pip, npx, pnpm, yarn, cargo, go…) | Acessar produção ou credenciais reais |
-| Rodar os scripts `scripts/gr/` | Qualquer `git push` | `git push` para o main, `push --force` |
+| Rodar os scripts `scripts/gr/` | Qualquer `git push` (no OpenCode: bloqueado) | `git push` para o main, `push --force` |
 | Editar arquivos no branch da tarefa | Acessar a internet | Ler ou editar `.env`, chaves e arquivos de segredos |
-| Criar commits locais | Editar CI, permissões do agente ou `.gr/`; rodar Docker | Apagar arquivos fora do projeto, `rm -rf` |
+| Ver `git status`, `git diff` e `git log` | Criar commits; editar CI, permissões do agente ou `.gr/`; rodar Docker | Apagar arquivos fora do projeto, `rm -rf` |
 
 Rodar migrações de banco ou outros comandos (inclusive testes do projeto) pede confirmação até um sênior liberar o comando exato no `.claude/settings.json`.
 
