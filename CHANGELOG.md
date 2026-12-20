@@ -5,7 +5,7 @@
 - Dogfooding: this repo fills its brain/INDEX, AGENTS project section and TASKS, has a `.claude/skills` mirror, ADR 0001 and an audit lesson.
 - sync.sh: `--dry-run`, refuses a dirty git target (`GR_ALLOW_DIRTY=1` to override), rejects arguments starting with `-`, validates URL scheme and ref, uses `--` before the clone URL, installs `.gr/LICENSE`, `.gr/NOTICE`, `.gr/THIRD_PARTY_NOTICES.md`.
 - CI: actions/checkout pinned by SHA (v6.1.0), `persist-credentials: false`, job timeout; Trivy 0.77.0 pinned by digest and mounted read-only.
-- check.sh prints `RESULT: PASS (partial)` when no project test/lint step ran; `GR_STRICT=1` makes it fail.
+- check.sh prints `RESULT: PASS (partial)` when no project test/lint step ran; `GR_STRICT=1` makes it fail. Dependency audits alone do not count as a project step.
 - Drift baseline now covers `.claude/settings.json` and `opencode.json`; re-run sync.sh to re-baseline intentional changes.
 - New `.gr/CODEOWNERS.example` (managed); source repo has `.github/CODEOWNERS`. Guardrail changes are now L3 (AGENTS.md, guide).
 - Script test suite in `tests/gr/` (plain bash, fake data): `tests/gr/run.sh`. Source repo now has `.gr/checks.sh` (syntax, shellcheck, tests), so CI runs them on every PR.

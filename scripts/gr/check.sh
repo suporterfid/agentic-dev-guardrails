@@ -17,7 +17,7 @@ SUMMARY=()
 
 run() { # run <name> <command...>
   local name="$1"; shift
-  RAN=$((RAN + 1))
+  case "$name" in *audit*) ;; *) RAN=$((RAN + 1)) ;; esac # dependency audits are not tests/lint
   if "$@" >"$LOG/$name.log" 2>&1; then
     SUMMARY+=("PASS  $name")
   else

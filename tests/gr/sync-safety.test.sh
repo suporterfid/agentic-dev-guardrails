@@ -18,6 +18,10 @@ check "dry-run exits 0 and says so" '[ $rc = 0 ] && grep -q "dry-run: no files c
 check "dry-run lists managed files" 'grep -q "would create *scripts/gr" <<< "$out"'
 check "dry-run writes nothing" '[ -z "$(git status --porcelain)" ]'
 
+mkdir -p other && echo x > other/f
+mkdir -p sub && "$S" "$REPO" sub >/dev/null 2>&1; rc=$?
+check "subdir target ignores changes elsewhere in the repo" '[ $rc = 0 ] && [ -d sub/scripts/gr ]'
+rm -rf other sub
 echo change >> README.md
 "$S" "$REPO" . >/dev/null 2>&1; rc=$?
 check "refuses dirty tree" '[ $rc = 1 ] && [ ! -d scripts/gr ]'

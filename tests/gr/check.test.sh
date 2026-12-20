@@ -16,6 +16,9 @@ out="$(scripts/gr/check.sh --quick)"; rc=$?
 check "no project step -> PASS (partial), exit 0" '[ $rc = 0 ] && grep -q "RESULT: PASS (partial)" <<< "$out"'
 GR_STRICT=1 scripts/gr/check.sh --quick >/dev/null; rc=$?
 check "GR_STRICT=1 makes partial fail" '[ $rc = 1 ]'
+echo 'run npm-audit true' > .gr/checks.sh
+GR_STRICT=1 scripts/gr/check.sh --quick >/dev/null; rc=$?
+check "dependency audit alone is still partial" '[ $rc = 1 ]'
 echo 'run unit true' > .gr/checks.sh
 out="$(scripts/gr/check.sh --quick)"; rc=$?
 check "project step ran -> full PASS" '[ $rc = 0 ] && grep -qx "RESULT: PASS" <<< "$out"'

@@ -49,7 +49,7 @@ TARGET="$(cd "$TARGET_ARG" && pwd)"
 [ -f "$SRC/AGENTS.md" ] && [ -d "$SRC/.agents/skills" ] || { echo "not an agentic-dev-guardrails source: $SRC"; exit 1; }
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
 if [ "$DRY" = 0 ] && [ "${GR_ALLOW_DIRTY:-0}" != 1 ] && git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  if [ -n "$(git -C "$TARGET" status --porcelain)" ]; then
+  if [ -n "$(git -C "$TARGET" status --porcelain -- .)" ]; then
     echo "target has uncommitted changes: commit or stash them first (so this sync can be undone), or set GR_ALLOW_DIRTY=1"
     exit 1
   fi
@@ -107,8 +107,9 @@ replace_path .gr/CODEOWNERS.example
 if [ -d "$TARGET/brain" ]; then replace_path brain/_templates; fi
 
 install_as() { # install_as <src-rel> <target-rel>
-  if [ "$DRY" = 1 ]; then log "would update" "$2"; return; fi
-  mkdir -p "$(dirname "$TARGET/$2")"; cp "$SRC/$1" "$TARGET/$2"; log updated "$2"
+  if [ "$DRY" = 1 ]; then if [ -e "$TARGET/$2" ]; then log "would update" "$2"; else log "would create" "$2"; fi; return; fi
+  local verb=updated; [ -e "$TARGET/$2" ] || verb=created
+  mkdir -p "$(dirname "$TARGET/$2")"; cp "$SRC/$1" "$TARGET/$2"; log "$verb" "$2"
 }
 for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do [ -f "$SRC/$f" ] && install_as "$f" ".gr/$f"; done
 
