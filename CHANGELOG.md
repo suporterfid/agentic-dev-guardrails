@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- check.sh prints `RESULT: PASS (partial)` when no project test/lint step ran; `GR_STRICT=1` makes it fail.
+- Drift baseline now covers `.claude/settings.json` and `opencode.json`; re-run sync.sh to re-baseline intentional changes.
+- New `.gr/CODEOWNERS.example` (managed); source repo has `.github/CODEOWNERS`. Guardrail changes are now L3 (AGENTS.md, guide).
 - Script test suite in `tests/gr/` (plain bash, fake data): `tests/gr/run.sh`. Source repo now has `.gr/checks.sh` (syntax, shellcheck, tests), so CI runs them on every PR.
 - CONTRIBUTING: replaced the broken `bash -n scripts/gr/*.sh` with `scripts/gr/check.sh`.
 - brain-lint prints only file:line for possible secrets/CPF (no longer echoes the matched text into CI logs).

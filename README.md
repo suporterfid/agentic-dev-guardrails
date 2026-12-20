@@ -47,6 +47,7 @@ Then:
 4. Projects with UI: fill `docs/design/design-system.md` and copy `.gr/ds.example.conf` to `.gr/ds.conf`.
 5. Run `scripts/gr/token-budget.sh` and `scripts/gr/check.sh`.
 6. Protect `main` on GitHub: pull request and green CI required.
+7. Copy `.gr/CODEOWNERS.example` to `.github/CODEOWNERS`, set the owner, and enable "Require review from Code Owners" so guardrail changes (L3) need a senior.
 
 ## Update
 

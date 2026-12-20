@@ -19,7 +19,7 @@ O nível define quanto cuidado a tarefa exige. Na dúvida entre dois níveis, es
 | --- | --- | --- |
 | Trivial | Corrigir texto, ajustar estilo, renomear variável, atualizar documentação | Build e testes passando, registro curto no cérebro do projeto |
 | Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão de outra pessoa |
-| Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system | Tudo do padrão + aprovação de um sênior antes de começar e antes do merge, opções de solução comparadas, triagem de dados pessoais |
+| Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior antes de começar e antes do merge, opções de solução comparadas, triagem de dados pessoais |
 
 A tarefa muda de nível no meio do caminho? Pare, reclassifique e siga as regras do novo nível.
 

@@ -1,0 +1,12 @@
+# Code owners for the agentic-dev-guardrails source repo (see .gr/CODEOWNERS.example).
+# Guardrail files: changing them can weaken every other check (L3).
+AGENTS.md            @suporterfid
+CLAUDE.md            @suporterfid
+opencode.json        @suporterfid
+/.agents/            @suporterfid
+/.claude/            @suporterfid
+/.github/            @suporterfid
+/.gr/                @suporterfid
+/scripts/gr/         @suporterfid
+/brain/_templates/   @suporterfid
+/tests/gr/            @suporterfid

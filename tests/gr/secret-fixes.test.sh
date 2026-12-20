@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # variables are read inside eval in check()
 # Regression tests for audit items 3 and 6 (fake data only, temp dir).
 # Usage: tests/gr/secret-fixes.test.sh
 set -uo pipefail
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 FAIL=0
 ok()  { echo "PASS  $1"; }
 bad() { echo "FAIL  $1"; FAIL=1; }
 
-cd "$W" && git init -q p && cd p && git commit -q --allow-empty -m init
+cd "$W" && git init -q p && cd p || exit 1; git commit -q --allow-empty -m init
 printf 'node_modules/' > .gitignore   # no trailing newline on purpose
 "$REPO/scripts/gr/sync.sh" "$REPO" . >/dev/null || bad "sync runs"
 

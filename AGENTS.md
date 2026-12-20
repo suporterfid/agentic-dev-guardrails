@@ -22,7 +22,8 @@ Be terse: reports ≤10 lines unless asked. Cite rules by ID (R1…R10) instead 
    - L1 trivial: text, style, rename, docs.
    - L2 standard: feature, endpoint, bug fix, business rule.
    - L3 critical: auth, permissions, payments, personal data, DB schema, new dependency, infra, prod deploy,
-     design-system changes (tokens, base components, themes).
+     design-system changes (tokens, base components, themes), guardrail changes (AGENTS.md, CLAUDE.md,
+     .agents/, .claude/, opencode.json, scripts/gr/, .gr/, .github/ incl. CI, install docs).
 3. L2+: skill `gr-intake`. Show the plan; wait for approval before editing files.
 4. L3: 2–3 options with trade-offs; wait for the choice; record an ADR.
 5. Build in small commits (`type: summary`). Tests per acceptance criterion and per bug: skill `gr-testing`.

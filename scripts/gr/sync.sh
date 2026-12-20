@@ -5,7 +5,9 @@
 #   <source> = local path to an agentic-dev-guardrails checkout, or git URL with optional #tag
 #   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.2.0 .
 # Managed files (always replaced): AGENTS.md block between gr:begin/gr:end, .agents/skills/gr-*,
-#   scripts/gr/, brain/_templates/, .github/workflows/guardrails.yml, .gr/*.example.*
+#   scripts/gr/, brain/_templates/, .github/workflows/guardrails.yml, .gr/*.example*
+# Drift baseline (.gr/manifest.sha256) also covers .claude/settings.json and opencode.json:
+#   to change them on purpose, edit, then re-run sync.sh to record the new baseline (reviewed via CODEOWNERS).
 # Seeded once (never overwritten): CLAUDE.md, TASKS.md, brain/*, .claude/settings.json,
 #   opencode.json, .github/pull_request_template.md, docs/design/design-system.md
 # Flags (env): GR_NO_CLAUDE_MIRROR=1 skips .claude/skills links.
@@ -58,6 +60,7 @@ replace_path scripts/gr
 replace_path .github/workflows/guardrails.yml
 replace_path .gr/checks.example.sh
 replace_path .gr/ds.example.conf
+replace_path .gr/CODEOWNERS.example
 if [ -d "$TARGET/brain" ]; then replace_path brain/_templates; fi
 
 # 2. AGENTS.md: replace only the managed block, keep project-specific content
@@ -114,7 +117,9 @@ chmod +x "$TARGET"/scripts/gr/*.sh
   {
     find .agents/skills -path '*/gr-*' -type f
     find scripts/gr brain/_templates -type f 2>/dev/null
-    printf '%s\n' .github/workflows/guardrails.yml .gr/checks.example.sh .gr/ds.example.conf
+    printf '%s\n' .github/workflows/guardrails.yml .gr/checks.example.sh .gr/ds.example.conf .gr/CODEOWNERS.example
+    # Seeded permission configs: baseline is the project's current copy, so weakening them shows as drift.
+    for f in .claude/settings.json opencode.json; do [ -f "$f" ] && echo "$f"; done
   } | sort | xargs sha256sum > .gr/manifest.sha256
   printf '%s  AGENTS.md#gr-block\n' \
     "$(sed -n '/<!-- gr:begin/,/<!-- gr:end -->/p' AGENTS.md | sha256sum | awk '{print $1}')" >> .gr/manifest.sha256
