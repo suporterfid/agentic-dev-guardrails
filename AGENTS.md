@@ -26,10 +26,10 @@ Be terse: reports ≤10 lines unless asked. Cite rules by ID (R1…R10) instead 
      .agents/, .claude/, opencode.json, scripts/gr/, .gr/, .github/ incl. CI, install docs).
 3. L2+: skill `gr-intake`. Show the plan; wait for approval before editing files.
 4. L3: 2–3 options with trade-offs; wait for the choice; record an ADR.
-5. Build in small commits (`type: summary`). Tests per acceptance criterion and per bug: skill `gr-testing`.
+5. Work on a branch, never on main (R3); small commits (`type: summary`). Tests per acceptance criterion and per bug: skill `gr-testing`.
 6. Personal data → skill `gr-privacy`. UI change → skill `gr-ux`. L2+ → skill `gr-security`.
-7. Finish: skill `gr-finish` (runs `scripts/gr/check.sh`, PR checklist, brain update via `gr-brain`).
-8. L2+: independent review in a fresh context: skill `gr-review`.
+7. Finish: skill `gr-finish` (runs `scripts/gr/check.sh`, PR checklist, brain update via `gr-brain`, and for L2+
+   the independent fresh-context review `gr-review`).
 
 ## Stop and ask a human when
 - A permission is missing, or the action is outside this repo.
