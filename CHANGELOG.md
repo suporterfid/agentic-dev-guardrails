@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- ds-lint counts each hard-coded value (not lines), also flags named colors, rem/em font sizes, JS `fontSize`, px/rem spacing; `TOKEN_PATHS` now matches the file path only. **May raise the count in existing projects.** token-budget counts each skill once across `.agents/skills` and `.claude/skills` (`GR_SKILLS_TWICE=1` for tools that load both) and uses characters, not bytes.
 - Portability: sync/drift-check fall back to `shasum -a 256` when GNU `sha256sum` is missing (macOS); the manifest is built NUL-safe, so file names with spaces work.
 - AGENTS task flow: step 5 requires a branch (never main); the fresh-context review is part of step 7 (`gr-finish`) instead of a repeated step 8.
 - brain-lint checks values inside the frontmatter only: status (active, done, delegated, deferred, dropped, superseded), YYYY-MM-DD date, summary ≤120, known type in its folder, unique id; warns above 40 lines. **May fail existing brains with other values — fix the entries.** new-entry/log-session reject multi-line input. Seeded brain/INDEX.md gets today's date.

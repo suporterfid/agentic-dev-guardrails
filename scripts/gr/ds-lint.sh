@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Flag hard-coded design values outside token/theme files (U2):
-# hex/rgb/hsl colors, px font sizes, arbitrary Tailwind values like bg-[#123456] or p-[13px].
+# hex/rgb/hsl and named colors, font sizes (px/rem/em, CSS or JS fontSize), px/rem spacing,
+# arbitrary Tailwind values like bg-[#123456] or p-[13px]. Counts each value, not each line.
 # Config: .gr/ds.conf (see .gr/ds.example.conf). Output: count + first 20 findings.
 # Env: GR_DS_LIST=1 prints all findings (inventory mode, never fails).
 set -uo pipefail
@@ -16,19 +17,24 @@ dirs=()
 for d in $SRC_DIRS; do [ -d "$d" ] && dirs+=("$d"); done
 if [ "${#dirs[@]}" -eq 0 ]; then echo "ds-lint: no UI source folders found (set SRC_DIRS in .gr/ds.conf)"; exit 0; fi
 
-RE='#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-size:[[:space:]]*[0-9.]+px|\b(text|bg|border|p|px|py|m|mx|my|w|h|gap|rounded|shadow)-\[[^]]+\]'
+RE='#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\('
+RE+='|\b(color|background|background-color|border-color|fill|stroke)[[:space:]]*:[[:space:]]*(red|blue|green|black|white|gray|grey|orange|yellow|purple|pink|navy|teal)\b'
+RE+='|font-size:[[:space:]]*[0-9.]+(px|rem|em)|fontSize:[[:space:]]*["'"'"']?[0-9.]+'
+RE+='|\b(margin|padding|gap)(-[a-z]+)?:[[:space:]]*[0-9]*\.?[1-9][0-9]*(px|rem)'
+RE+='|\b(text|bg|border|p|px|py|m|mx|my|w|h|gap|rounded|shadow)-\[[^]]+\]'
 matches="$(grep -rnIE \
   --include='*.css' --include='*.scss' --include='*.less' --include='*.ts' --include='*.tsx' \
   --include='*.js' --include='*.jsx' --include='*.vue' --include='*.svelte' --include='*.html' --include='*.php' \
   --exclude-dir=node_modules --exclude-dir=vendor --exclude-dir=dist --exclude-dir=build \
-  "$RE" "${dirs[@]}" | grep -vE "$TOKEN_PATHS" || true)"
-count="$(printf '%s' "$matches" | grep -c . || true)"
+  "$RE" "${dirs[@]}" | awk -F: -v re="$TOKEN_PATHS" '$1 !~ re' || true)"
+# TOKEN_PATHS applies to the file path only (a line that merely mentions "theme" is still checked).
+count="$(printf '%s\n' "$matches" | cut -d: -f3- | grep -oE "$RE" | grep -c . || true)"
 
 if [ "${GR_DS_LIST:-0}" = 1 ]; then
   printf '%s\n' "$matches"
-  echo "ds-lint: $count lines with hard-coded values (inventory mode)"
+  echo "ds-lint: $count hard-coded values (inventory mode)"
   exit 0
 fi
 [ "$count" -gt 0 ] && printf '%s\n' "$matches" | head -n 20
-echo "ds-lint: $count lines with hard-coded design values (allowed: $MAX). Use tokens from docs/design/design-system.md (U2)."
+echo "ds-lint: $count hard-coded design values (allowed: $MAX). Use tokens from docs/design/design-system.md (U2)."
 [ "$count" -le "$MAX" ]
