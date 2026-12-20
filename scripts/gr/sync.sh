@@ -43,7 +43,8 @@ else
   fi
   SRC="$TMP/src"
 fi
-if [ "$DRY" = 1 ] && [ ! -d "$TARGET_ARG" ]; then
+if [ -e "$TARGET_ARG" ] && [ ! -d "$TARGET_ARG" ]; then echo "target exists but is not a directory: $TARGET_ARG"; exit 1; fi
+if [ "$DRY" = 1 ] && [ ! -e "$TARGET_ARG" ]; then
   # Preview must not touch the disk: resolve the path without creating it.
   case "$TARGET_ARG" in /*) TARGET="$TARGET_ARG" ;; *) TARGET="$PWD/$TARGET_ARG" ;; esac
   echo "dry-run: target $TARGET does not exist; it would be created"

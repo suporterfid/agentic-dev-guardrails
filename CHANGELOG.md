@@ -5,10 +5,10 @@
 ## 1.3.0 — 2026-12-20
 Second audit (base 1e22121):
 - sync.sh `--dry-run` no longer creates a missing target folder (tests for missing absolute and relative targets).
-- check.sh: RESULT names skipped steps (`RESULT: PASS (2 skipped: secrets, trivy)`); new `N/A` state for steps not configured (ds-lint without `.gr/ds.conf`, missing npm scripts); `GR_REQUIRE="<steps>"` fails the run when a required step did not run. CI passes the repository variable `GR_REQUIRE`. **Scripts that match `RESULT: PASS` exactly may need `RESULT: PASS*`.**
+- check.sh: RESULT names skipped steps (`RESULT: PASS (2 skipped: secrets, trivy)`); new `N/A` state for steps not configured (ds-lint without `.gr/ds.conf`, missing npm scripts); `GR_REQUIRE="<steps>"` fails the run unless each named step ran (skipped, N/A, left out by `--quick` or misspelled all fail). CI passes the repository variable `GR_REQUIRE` and fails when it is set without `.gr/checks.sh`. **Scripts that match `RESULT: PASS` exactly may need `RESULT: PASS*`.**
 - AI review is advisory: `gr-review` ends with `Verdict: no blocking findings | changes required`; R1 says agents never approve, merge, grant exceptions or change protection; L3 with no independent reviewer stays "pending independent review" (gr-finish, PR template, PT-BR guide). Seeded PR templates are not overwritten: copy the new lines by hand.
 - README: two install paths (guided / existing project), tested-platform matrix, "Who watches the watcher?" (what the checks do not prove, install checklist), optional read-only external context; install pins v1.3.0.
-- CODEOWNERS (source repo) covers README, CONTRIBUTING, SECURITY, docs/guide and docs/adr. brain-required: the `no-brain` label is a maintainer's exception.
+- CODEOWNERS (source repo) covers README, CONTRIBUTING, SECURITY, docs/guide and docs/adr. brain-required documents that the `no-brain` label is a maintainer's exception (policy, not enforced).
 - ADR 0002 records these choices and defers the trusted gate and the canonical external brain.
 
 ## 1.2.x fixes (first audit, released in 1.3.0)

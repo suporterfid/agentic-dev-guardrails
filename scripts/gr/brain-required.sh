@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI gate: feat/fix PRs that change code must also update brain/.
-# Bypass: PR label "no-brain", added by a maintainer (not the agent) with the reason in the PR description.
+# Bypass: PR label "no-brain". Policy (not enforced here): a maintainer, not the agent, adds it, with the reason in the PR.
 # This gate checks title, label and paths only; it does not audit what brain/ says.
 # Env: BASE_SHA (required), PR_TITLE, PR_LABELS (comma-separated)
 set -uo pipefail

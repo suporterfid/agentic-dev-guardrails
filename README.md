@@ -47,7 +47,7 @@ Practice on a throwaway repository with fake data before touching real code.
    - **diff**: read it with `git diff`; you can point to every changed line and say why it is there.
    - **tests**: run `scripts/gr/check.sh` yourself; you can read every line of the summary.
    - **review**: run `gr-review` in a new session; it is advice, not approval — you decide.
-3. A skipped check looks like `SKIP  secrets  (gitleaks not installed)` and the result becomes `RESULT: PASS (1 skipped: secrets)`. That means "passed what ran", not "safe". Install the tool or say in the PR that it did not run.
+3. A skipped check looks like `SKIP  secrets  (gitleaks not installed)` and the result becomes `RESULT: PASS (partial; 1 skipped: secrets)` ("partial" until you define tests in `.gr/checks.sh`). That means "passed what ran", not "safe". Install the tool or say in the PR that it did not run.
 4. If the agent asks for a password, token, API key or a `.env` file: stop. Do not paste it. That is rule R2/R3; ask a senior how the project handles credentials.
 
 ### Path B — existing project (maintainers)
@@ -56,7 +56,7 @@ Practice on a throwaway repository with fake data before touching real code.
 2. Pick a release tag and check it exists: `git ls-remote --tags https://github.com/suporterfid/agentic-dev-guardrails.git v1.3.0`.
 3. Preview: `scripts/gr/sync.sh --dry-run <source> .` (writes nothing, not even a missing target folder).
 4. Install, then inspect `git status && git diff`. Managed vs. preserved files: see [Update](#update).
-5. Open a PR and let CI run. Set the repository variable `GR_REQUIRE` to the checks your policy makes mandatory (e.g. `shellcheck unit`): a required step that is skipped or N/A fails the job.
+5. Open a PR and let CI run. Set the repository variable `GR_REQUIRE` to the checks your policy makes mandatory (e.g. `shellcheck unit`; needs `.gr/checks.sh`): a required step that did not run (skipped, N/A, left out of CI's `--quick`, or misspelled) fails the job.
 6. Configure protection on `main` (PR + green `guardrails` check; required human review and Code Owners when the team has more than one person). See [Who watches the watcher?](#who-watches-the-watcher)
 7. Rollback: the sync ran on a clean tree, so `git restore .` plus deleting the new files it created (before commit) or reverting the PR undoes it.
 

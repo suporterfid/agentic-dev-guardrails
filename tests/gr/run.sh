@@ -3,6 +3,8 @@
 # Usage: tests/gr/run.sh [file...]
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
+# Tests must not inherit check policy from the caller (CI sets these).
+unset GR_REQUIRE GR_STRICT CI
 FAIL=0
 files=("$@"); [ ${#files[@]} -gt 0 ] || files=(tests/gr/*.test.sh)
 for t in "${files[@]}"; do

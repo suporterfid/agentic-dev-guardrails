@@ -3,6 +3,7 @@
 # check.sh reports a partial pass when no project step ran (audit item 4),
 # names skipped steps, separates N/A, and enforces GR_REQUIRE (audit 2, P2-c).
 set -uo pipefail
+unset GR_REQUIRE GR_STRICT CI # policy from the caller must not change these results
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
@@ -35,6 +36,17 @@ PATH="$W/bin:$PATH" GR_REQUIRE="ds-lint" scripts/gr/check.sh --quick >/dev/null;
 check "GR_REQUIRE fails when a required step is N/A" '[ $rc = 1 ]'
 PATH="$W/bin:$PATH" GR_REQUIRE="unit secrets" scripts/gr/check.sh --quick >/dev/null; rc=$?
 check "GR_REQUIRE passes when required steps ran" '[ $rc = 0 ]'
+PATH="$W/bin:$PATH" GR_REQUIRE="nosuchstep" scripts/gr/check.sh --quick >/dev/null; rc=$?
+check "GR_REQUIRE fails for a step that never registered (typo)" '[ $rc = 1 ]'
+PATH="$W/bin:$PATH" GR_REQUIRE="trivy" scripts/gr/check.sh --quick >/dev/null; rc=$?
+check "GR_REQUIRE fails for a step left out by --quick" '[ $rc = 1 ]'
+out="$(PATH="$W/bin:$PATH" GR_REQUIRE="fakelint ds-lint" scripts/gr/check.sh --quick)"
+check "one FAIL line per missing required step" '[ "$(grep -c "required by GR_REQUIRE" <<< "$out")" = 2 ]'
+rm -f .gr/checks.sh && echo '{}' > package.json
+printf '#!/bin/sh\nexit 1\n' > "$W/bin/node" && chmod +x "$W/bin/node"
+out="$(PATH="$W/bin:$PATH" scripts/gr/check.sh --quick)"
+check "npm without lint/test scripts shows N/A" 'grep -q "^N/A   npm-lint" <<< "$out" && grep -q "^N/A   npm-test" <<< "$out"'
+rm -f package.json
 echo 'run unit false' > .gr/checks.sh
 scripts/gr/check.sh --quick >/dev/null; rc=$?
 check "failing project step -> FAIL" '[ $rc = 1 ]'

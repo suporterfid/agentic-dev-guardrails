@@ -5,7 +5,8 @@
 # Step states: PASS ran and passed · FAIL ran and failed · SKIP applies but the tool is missing · N/A not configured here.
 # RESULT means "passed what ran": it names skipped steps, e.g. "RESULT: PASS (2 skipped: secrets, trivy)".
 # RESULT is "PASS (partial)" when no project step (tests/lint) ran; GR_STRICT=1 makes that a failure.
-# GR_REQUIRE="secrets shellcheck" (space-separated step names) fails the run if a required step did not run.
+# GR_REQUIRE="unit shellcheck" (space-separated step names) fails the run unless each named step ran
+#   (skipped, N/A, left out by --quick, or a misspelled name all fail). In CI it needs .gr/checks.sh.
 # Project-specific steps: create .gr/checks.sh (see .gr/checks.example.sh); it replaces stack auto-detection.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 1
@@ -16,10 +17,12 @@ QUICK=0
 [ "${1:-}" = "--quick" ] && QUICK=1
 FAIL=0
 RAN=0
+RAN_STEPS=" "
 SUMMARY=()
 
 run() { # run <name> <command...>
   local name="$1"; shift
+  RAN_STEPS="$RAN_STEPS $name "
   case "$name" in *audit*) ;; *) RAN=$((RAN + 1)) ;; esac # dependency audits are not tests/lint
   if "$@" >"$LOG/$name.log" 2>&1; then
     SUMMARY+=("PASS  $name")
@@ -33,8 +36,7 @@ run() { # run <name> <command...>
 }
 SKIPPED=()
 skip() { SUMMARY+=("SKIP  $1  ($2)"); SKIPPED+=("$1"); }   # applies, but the tool is missing
-na() { SUMMARY+=("N/A   $1  ($2)"); NOTRUN+=("$1"); }      # not configured in this project
-NOTRUN=()
+na() { SUMMARY+=("N/A   $1  ($2)"); }   # not configured in this project
 has() { command -v "$1" >/dev/null 2>&1; }
 npm_has_script() { node -e "const s=require('./package.json').scripts||{};process.exit(s['$1']?0:1)" 2>/dev/null; }
 
@@ -73,11 +75,9 @@ fi
 if [ -f .gr/ds.conf ]; then run ds-lint scripts/gr/ds-lint.sh; else na ds-lint "no .gr/ds.conf"; fi
 run brain-lint scripts/gr/brain-lint.sh
 
+# A required step fails unless it actually ran: skipped, N/A, left out by --quick or misspelled.
 for req in ${GR_REQUIRE:-}; do
-  # ${a[@]+...} keeps empty arrays safe under set -u on bash 3.2 (macOS).
-  for step in ${SKIPPED[@]+"${SKIPPED[@]}"} ${NOTRUN[@]+"${NOTRUN[@]}"}; do
-    if [ "$step" = "$req" ]; then SUMMARY+=("FAIL  $req  (required by GR_REQUIRE but did not run)"); FAIL=1; fi
-  done
+  case "$RAN_STEPS" in *" $req "*) ;; *) SUMMARY+=("FAIL  $req  (required by GR_REQUIRE but did not run)"); FAIL=1 ;; esac
 done
 
 printf '%s\n' "${SUMMARY[@]}"

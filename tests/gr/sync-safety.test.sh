@@ -22,6 +22,9 @@ check "dry-run with missing target creates no folder" '[ $rc = 0 ] && [ ! -e "$W
 check "dry-run with missing target lists files to create" 'grep -q "would create *scripts/gr" <<< "$out"'
 (cd "$W" && "$S" --dry-run "$REPO" relmissing >/dev/null); rc=$?
 check "dry-run with missing relative target creates no folder" '[ $rc = 0 ] && [ ! -e "$W/relmissing" ]'
+echo x > "$W/afile"
+"$S" --dry-run "$REPO" "$W/afile" >/dev/null 2>&1; rc=$?
+check "target that is a file is refused (dry-run too)" '[ $rc = 1 ]'
 
 mkdir -p other && echo x > other/f
 mkdir -p sub && "$S" "$REPO" sub >/dev/null 2>&1; rc=$?

@@ -1,6 +1,6 @@
 # ADR 0002 — Independent verification and external context (second audit)
 
-Date: 2026-12-20 · Status: accepted (requested by the owner: "resolva todos os achados") · Level: L3
+Date: 2026-12-20 · Status: proposed — L3 pending independent review (requested by the owner: "resolva todos os achados") · Level: L3
 
 ## Context
 The second audit (base 1e22121) found that drift, brain-required and CI run from the candidate branch, so they
