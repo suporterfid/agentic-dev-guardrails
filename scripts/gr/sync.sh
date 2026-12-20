@@ -72,6 +72,31 @@ seed_path() { # seed_path <rel-path>: copy only if missing
   log created "$1"
 }
 
+seed_from() { # seed_from <src-rel> <target-rel>: copy a template only if the target is missing
+  if [ -e "$TARGET/$2" ]; then log kept "$2"; return; fi
+  if [ "$DRY" = 1 ]; then log "would create" "$2"; return; fi
+  mkdir -p "$(dirname "$TARGET/$2")"; cp "$SRC/$1" "$TARGET/$2"; log created "$2"
+}
+seed_dir() { # seed_dir <rel-dir>: create an empty folder (with .gitkeep) only if missing
+  if [ -e "$TARGET/$1" ]; then log kept "$1"; return; fi
+  if [ "$DRY" = 1 ]; then log "would create" "$1/"; return; fi
+  mkdir -p "$TARGET/$1"; touch "$TARGET/$1/.gitkeep"; log created "$1/"
+}
+# Project content comes from templates/project/, never from this repo's own brain, tasks or ADRs.
+seed_project() {
+  seed_from templates/project/TASKS.md TASKS.md
+  if [ ! -e "$TARGET/brain" ]; then
+    for d in "$SRC"/brain/*/; do
+      d="$(basename "$d")"; [ "$d" = _templates ] && continue; seed_dir "brain/$d"
+    done
+    if [ "$DRY" = 1 ]; then log "would create" brain/_templates; else mkdir -p "$TARGET/brain"; cp -R "$SRC/brain/_templates" "$TARGET/brain/_templates"; fi
+  fi
+  seed_from templates/project/brain-INDEX.md brain/INDEX.md
+  for d in docs/adr docs/specs docs/privacy; do seed_dir "$d"; done
+  for p in CLAUDE.md .claude/settings.json opencode.json .github/pull_request_template.md \
+           docs/security/ai-tooling.md docs/design/design-system.md; do seed_path "$p"; done
+}
+
 # 1. Managed files
 for skill in "$SRC"/.agents/skills/gr-*; do replace_path ".agents/skills/$(basename "$skill")"; done
 replace_path scripts/gr
@@ -88,8 +113,7 @@ install_as() { # install_as <src-rel> <target-rel>
 for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do [ -f "$SRC/$f" ] && install_as "$f" ".gr/$f"; done
 
 if [ "$DRY" = 1 ]; then
-  for p in CLAUDE.md TASKS.md brain .claude/settings.json opencode.json .github/pull_request_template.md \
-           docs/adr docs/specs docs/privacy docs/security/ai-tooling.md docs/design/design-system.md; do seed_path "$p"; done
+  seed_project
   log "would update" "AGENTS.md (managed block), .claude/skills/gr-*, .gitignore, .gr/manifest.sha256"
   echo "dry-run: no files changed (version $VERSION)"
   exit 0
@@ -99,7 +123,7 @@ fi
 BLOCK="$(mktemp)"
 sed -n '/<!-- gr:begin/,/<!-- gr:end -->/p' "$SRC/AGENTS.md" > "$BLOCK"
 if [ ! -f "$TARGET/AGENTS.md" ]; then
-  cp "$SRC/AGENTS.md" "$TARGET/AGENTS.md"; log created AGENTS.md
+  { cat "$BLOCK"; cat "$SRC/templates/project/AGENTS-project.md"; } > "$TARGET/AGENTS.md"; log created AGENTS.md
 elif grep -q '<!-- gr:begin' "$TARGET/AGENTS.md"; then
   awk -v blockfile="$BLOCK" '
     BEGIN { while ((getline line < blockfile) > 0) block = block line "\n" }
@@ -115,10 +139,7 @@ fi
 rm -f "$BLOCK"
 
 # 3. Seeded files
-for p in CLAUDE.md TASKS.md brain .claude/settings.json opencode.json .github/pull_request_template.md \
-         docs/adr docs/specs docs/privacy docs/security/ai-tooling.md docs/design/design-system.md; do
-  seed_path "$p"
-done
+seed_project
 
 # 4. Claude Code reads .claude/skills: mirror gr-* skills as links (copies if links fail)
 if [ "${GR_NO_CLAUDE_MIRROR:-0}" != 1 ]; then

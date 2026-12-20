@@ -13,6 +13,11 @@ check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 cd "$W" && git init -q p && cd p || exit 1
 "$REPO/scripts/gr/sync.sh" "$REPO" . >/dev/null 2>&1; check "first sync succeeds" '[ $? = 0 ]'
 check "managed files installed" '[ -x scripts/gr/check.sh ] && [ -f .agents/skills/gr-intake/SKILL.md ] && [ -f .gr/manifest.sha256 ]'
+check "AGENTS project section is the template" 'grep -q "Stack: <fill in>" AGENTS.md'
+check "brain INDEX is the template" 'grep -q "<one or two lines" brain/INDEX.md'
+check "source brain entries not copied" '[ -z "$(find brain -name "*.md" -not -path "*/_templates/*" -not -name INDEX.md)" ]'
+check "source ADRs not copied" '[ -z "$(find docs/adr -name "*.md")" ]'
+check "TASKS is the template" '! grep -q "Audit steps" TASKS.md'
 check "claude skills mirrored" '[ -e .claude/skills/gr-intake/SKILL.md ]'
 check "drift-check OK after sync" 'scripts/gr/drift-check.sh >/dev/null'
 git add -A && git commit -qm sync

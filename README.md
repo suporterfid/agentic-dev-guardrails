@@ -76,6 +76,8 @@ docs/guide/guia-pt-BR.md     human guide for junior developers (Portuguese)
 .claude/settings.json        Claude Code permissions + SessionStart hook
 opencode.json                OpenCode permissions
 .github/                     PR template (checklists by level) + CI workflow
+templates/project/           seeds for new projects (TASKS, brain INDEX, AGENTS project section)
+tests/gr/                    script tests (plain bash; run tests/gr/run.sh) — source repo only
 ```
 
 ## How each core rule is enforced
