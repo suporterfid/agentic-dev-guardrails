@@ -26,10 +26,11 @@ A lean, secure baseline (rules, skills, scripts, CI) for teams building software
 - Audit hardening choices (tests in plain bash, partial PASS, drift on permission configs, pins) → docs/adr/0001-audit-hardening.md
 - Independent verification limits, advisory AI review, read-only external context → docs/adr/0002-independent-verification.md
 - Windows via Git Bash: skill copies, LF everywhere, PowerShell tool denied → docs/adr/0003-windows-support.md
+- One maintainer: solo mode, risk acceptance instead of approval → docs/adr/0004-solo-mode.md
 - Changes to guardrail files are L3 → AGENTS.md
 
 ## Open risks
-- CODEOWNERS stays advisory while the repo has one maintainer; L3 here is "pending independent review" — owner suporterfid
+- CODEOWNERS stays advisory while the repo has one maintainer; no independent review happens here (solo mode, ADR 0004) — owner suporterfid
 
 ## Active entries
 - brain/bugs/2026-12-20-windows-install-drift.md — Windows installs failed drift-check on Linux (fixed)

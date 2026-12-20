@@ -25,4 +25,4 @@ Output: table only, max 15 rows, most severe first. No praise, no restating the 
 
 End with one line: `Verdict: no blocking findings | changes required`.
 This review is advisory: it is not approval. Only a human reviewer who is not the author approves; for L3 with no
-such person, the change stays pending (say so) — never report it as approved.
+such person, the change stays pending (say so), or the owner records a solo acceptance (`gr-finish`) — never report it as approved.

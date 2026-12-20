@@ -9,8 +9,8 @@ Every item starts with a verb and ends as done, delegated, deferred (with date) 
 - [ ] Check the ANPD incident deadline for small agents in the PT-BR guide with a lawyer/DPO — deferred to 2027-01-15
 
 ## Waiting
-- [ ] Independent human review of the 1.3.0 L3 changes (ADR 0002, 0003) — delegated to suporterfid to find a reviewer; check on 2027-01-15
-- [ ] Decide on branch protection: required approvals, Code Owners, `windows` check — delegated to suporterfid; check on 2027-01-15
+- [ ] Independent human review of the 1.3.0 L3 changes (ADR 0002, 0003, 0004) — delegated to suporterfid to find an outside reviewer; check on 2027-01-15
+- [ ] Branch protection for solo mode: require the `windows` check and do not allow bypass; required approvals only with a second person — delegated to suporterfid; check on 2027-01-15
 
 ## Someday
 - [ ] Try the external-context recipe in a second agent (Codex or OpenCode) — deferred to 2027-01-15

@@ -217,14 +217,29 @@ What the checks prove, and what they do not:
 
 > **The actor must not be the only verifier.** Treat changes to policy, permissions, approval rules, update mechanisms, required checks, exemptions, their baselines and audit evidence as L3. A coding agent may propose these changes, but may not approve its own work, modify protection settings, grant exceptions, or use merge credentials. A second AI review is advisory, not human approval. Require an independent maintainer to review the exact revision, and rerun required checks after changes. Keep minimum evidence: policy revision, reviewed code revision, checks run, skipped checks, and the decision owner. Missing required evidence blocks merge.
 >
-> In team repositories, enforce these decisions outside the candidate change: protected branches or rulesets, required human review and checks supplied from a trusted source where supported, no routine bypass, and independent ownership of policy changes. The trusted gate evaluates the proposed files as data rather than executing scripts from the candidate branch. Run ordinary project tests separately with limited permissions. When independent approval is not available, say so; keep the change in a branch or sandbox rather than presenting it as approved for production.
+> In team repositories, enforce these decisions outside the candidate change: protected branches or rulesets, required human review and checks supplied from a trusted source where supported, no routine bypass, and independent ownership of policy changes. The trusted gate evaluates the proposed files as data rather than executing scripts from the candidate branch. Run ordinary project tests separately with limited permissions. When independent approval is not available, say so; keep the change in a branch or sandbox rather than presenting it as approved for production. The only exception is a recorded solo acceptance, described next.
+
+### Working alone (solo founder or maintainer)
+
+Nobody can be their own independent reviewer. Do not tick that box because it is there: say that the review did not happen, and reduce the risk in other ways. Set `Review mode: solo` in the project section of `AGENTS.md` (the default is `team`; changing it is the owner's decision, never the agent's).
+
+| Level | In solo mode |
+| --- | --- |
+| L1 | You read the diff; CI is green |
+| L2 | L1, plus `gr-review` in a new session, and you read the diff again at another time (ideally the next day) |
+| L3 | L2, plus a solo acceptance in the PR: risk accepted, what was not verified, rollback, and a date to look again (also in `TASKS.md`) |
+| L3 that can harm other people | An outside reviewer before it reaches real customers: user login and access control, payments, personal data, irreversible production changes |
+
+- **Finding an outside reviewer:** a freelancer for a few hours, a technical advisor, or another founder in exchange for reviews. Give the least access that works, with no production credentials or customer data.
+- **GitHub:** do not require one approval while you are alone. You cannot approve your own PR, so you would use the administrator bypass every time. Require a PR and green checks instead, with "Do not allow bypassing the above settings" on.
+- **End of solo mode:** when a second person joins, change to `team`, require one approval, and review the open solo acceptances together.
 
 Install checklist (light kit):
 - [ ] `.github/CODEOWNERS` covers CI, `scripts/gr/`, `.gr/` (manifest), the PR template, permission configs and `CODEOWNERS` itself.
 - [ ] Branch protection or a ruleset on `main`: PR required, `guardrails` check required, Code Owner review required (teams), no routine bypass.
 - [ ] The agent has no merge rights and cannot change repository settings; merge credentials stay with people.
 - [ ] Exceptions (e.g. the `no-brain` label, a skipped required check) are granted by a maintainer, with scope, reason, owner and expiry written in the PR.
-- [ ] Solo maintainer: L3 changes are "pending independent review" until someone else reviews them. Solo mode is for trying the kit, not for self-approving L3.
+- [ ] One person only: declare solo mode and follow [Working alone](#working-alone-solo-founder-or-maintainer). It is risk acceptance, not approval.
 
 No setup protects against an administrator who can turn every control off: keep that group small and log exceptional use. A trusted gate maintained outside the candidate branch (org rulesets, required workflows) is on the roadmap as separate work (see `docs/adr/0002-independent-verification.md`). Sources: [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets), [secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use).
 

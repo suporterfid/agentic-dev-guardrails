@@ -3,7 +3,7 @@
 ## Unreleased
 
 ## 1.3.0 — 2026-12-20
-Release status: L3 changes, **pending independent human review** (one maintainer; see ADR 0002 and 0003).
+Release status: L3 changes with **no independent human review** (one maintainer, solo mode; see ADR 0002–0004).
 
 Windows support (ADR 0003) and third audit (base 8bec9ae):
 - Native Windows works with Git Bash: `.gitattributes` forces LF here and for managed files in target projects; sync.sh converts CRLF and writes the same manifest on every OS; only the kit's own skills are in the baseline, not every `gr-*` file; a `windows` workflow tests it (source repo only).
@@ -13,6 +13,7 @@ Windows support (ADR 0003) and third audit (base 8bec9ae):
 - `GR_STRICT=1` with no project test or lint step now prints `RESULT: FAIL` and the reason (it printed PASS and exited 1).
 - The CI job warns when `.gr/checks.sh` is missing, because the application's tests did not run.
 - README and PT-BR guide: TL;DR (README), opening for each audience, a copy-paste practice block that a test runs, how to review new files, Windows section, files to migrate by hand, a tag check that fails when the tag is missing. CONTRIBUTING has a release checklist.
+- Solo mode for projects with one person (ADR 0004): `Review mode: solo` in AGENTS.md lets the owner record a risk acceptance in the PR instead of a review that cannot happen; it is never called approval, only a person ticks it, and changes that can harm customers still need an outside reviewer. The default is `team`. Existing installs: copy the new PR template lines by hand.
 - New recipe for read-only external context: docs/guide/external-context.md.
 
 Second audit (base 1e22121):

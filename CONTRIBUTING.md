@@ -21,7 +21,7 @@ Thanks for helping improve agentic-dev-guardrails. Issues and pull requests are 
 ## Release checklist (maintainer)
 
 1. `VERSION`, `CHANGELOG.md`, the README and guide install commands name the same version; the PR is merged by a person with CI green.
-2. The independent human review of that exact revision is recorded, or the release notes say it is pending.
+2. The independent human review of that exact revision is recorded, or the release notes say it did not happen (pending, or solo acceptance by the owner in the PR; ADR 0004).
 3. Tag the merge commit (`git tag -a vX.Y.Z <commit>`), push the tag, then confirm it is public:
    `git ls-remote --exit-code --tags https://github.com/suporterfid/agentic-dev-guardrails.git refs/tags/vX.Y.Z`.
 4. Run the README install and an update from the previous version, both from the public URL, in empty folders.

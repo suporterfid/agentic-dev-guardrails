@@ -31,4 +31,5 @@ the first audit's fixes.
 - Projects that grep for `RESULT: PASS` exactly will see `RESULT: PASS (N skipped: …)` when tools are missing.
 - `GR_REQUIRE` is empty by default: behavior only changes where a project sets it. This repo requires
   `shellcheck` in CI.
-- Solo maintainers cannot mark L3 as approved; they keep it pending or find a second reviewer.
+- Solo maintainers cannot mark L3 as approved; they keep it pending or find a second reviewer (ADR 0004 adds a recorded
+  solo acceptance as a third state; it is still not an approval).

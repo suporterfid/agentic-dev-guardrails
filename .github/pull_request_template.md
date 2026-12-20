@@ -16,15 +16,22 @@ Level: L1 / L2 / L3 · Spec: · ADR: · Issue:
 - [ ] UI changed: `gr-ux` U1–U10 met; `ds-lint` clean; screenshots (loading, empty, error, 360 px) attached — or "UX: n/a"
 - [ ] Brain entries and `brain/INDEX.md` updated
 - [ ] Fresh-context AI review (`gr-review`) done; findings resolved — advisory, not approval
-- [ ] Human reviewer assigned (not the author)
+- [ ] Human review, one of these (a person ticks them, never the agent):
+  - [ ] Reviewer who is not the author: @
+  - [ ] Solo mode (`Review mode: solo` in AGENTS.md): I, the owner, read the diff again at another time. **No independent review happened.**
 
 ## L3 — critical (plus L2)
-- [ ] Option approved by a senior who is not the author and recorded in `docs/adr/`
+- [ ] Option approved by a senior who is not the author (solo mode: chosen by the owner) and recorded in `docs/adr/`
 - [ ] Privacy triage recorded; `gr-privacy` P1–P7 met if personal data is involved
 - [ ] Permission and tenant-isolation tests
 - [ ] Design-system change: ADR approved, `docs/design/design-system.md` updated, contrast checked for every theme
 - [ ] Rollback plan:
-- [ ] Senior approval before merge, by someone who is not the author — or "L3 pending independent review" (solo: keep as draft, do not merge to production)
+- [ ] Decision before merge, one of these (a person ticks them, never the agent); none → "L3 pending independent review", keep as draft:
+  - [ ] Approved by a senior who is not the author: @
+  - [ ] Solo mode: I accept the risk as owner, filled in below. **No independent review happened.** Not valid for user login or access
+    control, payments, personal data or irreversible production changes that reach real customers: get an outside reviewer.
+
+Solo acceptance (L3, solo mode only) — Owner: · Risk accepted: · Not verified: · Rollback: · Look again by (date, also in TASKS.md):
 
 ## Final state
 State: done / delegated / deferred (date) / dropped · Out of scope: · Next step:

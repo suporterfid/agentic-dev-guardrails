@@ -22,5 +22,10 @@ check "managed block markers intact" 'grep -q "<!-- gr:begin" AGENTS.md && grep 
 check "CODEOWNERS covers install docs and guide" 'for p in README.md /docs/guide/ /.github/; do grep -qE "^${p//./\\.} " .github/CODEOWNERS || exit 1; done'
 check "gr-review verdict is advisory, never approve" 'grep -q "^End with one line: .Verdict: no blocking findings | changes required" .agents/skills/gr-review/SKILL.md && ! grep -qi "verdict: approve" .agents/skills/gr-review/SKILL.md'
 check "L3 without independent reviewer stays pending" 'grep -q "L3 pending independent review" .agents/skills/gr-finish/SKILL.md && grep -q "L3 pending independent review" .github/pull_request_template.md'
+T=.github/pull_request_template.md
+check "solo mode never reads as approval" 'grep -q "Solo mode: I accept the risk as owner" "$T" && [ "$(grep -c "No independent review happened" "$T")" = 2 ]'
+check "the agent may not tick review boxes or change the mode" 'grep -q "^- R1 .*never approve.*Review mode.*solo-acceptance box" AGENTS.md && [ "$(grep -c "never the agent" "$T")" = 2 ]'
+check "customer-harm changes need an outside reviewer everywhere" 'for f in "$T" README.md .agents/skills/gr-finish/SKILL.md; do tr "\n" " " < "$f" | grep -qE "payments, personal data.{0,60}irreversible production changes" || exit 1; done; grep -q "pagamentos, dados pessoais e mudanças irreversíveis em produção" "$G"'
+check "new projects start in team mode" 'grep -q "^- Review mode: team" templates/project/AGENTS-project.md'
 [ "$FAIL" = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"
 exit "$FAIL"
