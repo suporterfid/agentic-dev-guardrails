@@ -1,4 +1,4 @@
-# Managed by agentic-dev-guardrails. Pin third-party actions to a commit SHA in production repos.
+# Managed by agentic-dev-guardrails. Third-party code is pinned by commit SHA / image digest (bump deliberately).
 name: guardrails
 
 on:
@@ -12,12 +12,15 @@ permissions:
 jobs:
   guardrails:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
-      TRIVY_VERSION: "0.58.1" # bump periodically
+      # Trivy 0.77.0 by digest (tags are mutable; 0.69.4-0.69.6 were compromised in 2026, GHSA-69fq-xp46-6x23).
+      TRIVY_IMAGE: "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false # project checks run repo code; do not leave the token on disk
 
       - name: Brain lint
         run: scripts/gr/brain-lint.sh
@@ -42,7 +45,7 @@ jobs:
 
       - name: Vulnerability scan (HIGH/CRITICAL)
         run: >
-          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:${TRIVY_VERSION}
+          docker run --rm -v "$PWD:/src:ro" -w /src "$TRIVY_IMAGE"
           fs --quiet --severity HIGH,CRITICAL --exit-code 1 .
 
       - name: Project checks

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CI: actions/checkout pinned by SHA (v6.1.0), `persist-credentials: false`, job timeout; Trivy 0.77.0 pinned by digest and mounted read-only.
 - check.sh prints `RESULT: PASS (partial)` when no project test/lint step ran; `GR_STRICT=1` makes it fail.
 - Drift baseline now covers `.claude/settings.json` and `opencode.json`; re-run sync.sh to re-baseline intentional changes.
 - New `.gr/CODEOWNERS.example` (managed); source repo has `.github/CODEOWNERS`. Guardrail changes are now L3 (AGENTS.md, guide).
