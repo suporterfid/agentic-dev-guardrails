@@ -1,6 +1,8 @@
 # ADR 0002 — Independent verification and external context (second audit)
 
-Date: 2026-12-20 · Status: proposed — L3 pending independent review (requested by the owner: "resolva todos os achados") · Level: L3
+Date: 2026-12-20 · Status: proposed — L3 pending independent review (see ADR 0004) (requested by the owner: "resolva todos os achados") · Level: L3
+Note (2026-12-20): merged in PR 6 with no independent human review recorded on GitHub; `main` requires 0 approvals and has one
+maintainer. A later review must be recorded as post-merge, with its own date.
 
 ## Context
 The second audit (base 1e22121) found that drift, brain-required and CI run from the candidate branch, so they
@@ -29,4 +31,5 @@ the first audit's fixes.
 - Projects that grep for `RESULT: PASS` exactly will see `RESULT: PASS (N skipped: …)` when tools are missing.
 - `GR_REQUIRE` is empty by default: behavior only changes where a project sets it. This repo requires
   `shellcheck` in CI.
-- Solo maintainers cannot mark L3 as approved; they keep it pending or find a second reviewer.
+- Solo maintainers cannot mark L3 as approved; they keep it pending or find a second reviewer (ADR 0004 adds a recorded
+  solo acceptance as a third state; it is still not an approval).

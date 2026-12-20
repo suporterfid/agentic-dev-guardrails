@@ -1,6 +1,6 @@
 # Guardrails para desenvolvimento com agentes de IA
 
-Versão 1.2.0 · dezembro de 2026 · Instruções para os agentes (em inglês): [AGENTS.md](../../AGENTS.md)
+Versão 1.3.0 · dezembro de 2026 · Instruções para os agentes (em inglês): [AGENTS.md](../../AGENTS.md)
 
 Este guia diz o que você **sempre** faz, o que **nunca** faz e quando **para e pede ajuda** ao trabalhar com agentes de IA como Claude Code e Codex. Você não precisa conhecer os conceitos antes: cada termo técnico está explicado no Glossário, no fim.
 
@@ -18,10 +18,58 @@ O nível define quanto cuidado a tarefa exige. Na dúvida entre dois níveis, es
 | Nível | Exemplos | O que é obrigatório |
 | --- | --- | --- |
 | Trivial | Corrigir texto, ajustar estilo, renomear variável, atualizar documentação | Build e testes passando, registro curto no cérebro do projeto |
-| Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão consultiva de uma IA em sessão nova e aceite de outra pessoa |
-| Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior que não seja o autor antes de começar e antes do merge (sem essa pessoa, a tarefa fica pendente: trabalhe em branch, não chame de aprovada), opções de solução comparadas, triagem de dados pessoais |
+| Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão consultiva de uma IA em sessão nova e aceite de outra pessoa (ou modo solo) |
+| Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior que não seja o autor antes de começar e antes do merge (sem essa pessoa, a tarefa fica pendente: trabalhe em branch, não chame de aprovada; quem trabalha sozinho segue “Quando você trabalha sozinho”), opções de solução comparadas, triagem de dados pessoais |
 
 A tarefa muda de nível no meio do caminho? Pare, reclassifique e siga as regras do novo nível.
+
+## Primeiro treino (guiado)
+
+Treine num repositório descartável, com dados inventados, antes de mexer em código real. Você precisa do Git e do Bash. **No Windows**, instale o [Git for Windows](https://git-scm.com/download/win) e rode tudo na janela do **Git Bash** (o WSL também serve).
+
+Baixe o kit. O primeiro comando dá erro se a versão não existir:
+
+```bash
+git ls-remote --exit-code --tags https://github.com/suporterfid/agentic-dev-guardrails.git refs/tags/v1.3.0
+git clone --depth 1 --branch v1.3.0 https://github.com/suporterfid/agentic-dev-guardrails.git /tmp/adg
+```
+
+Crie o repositório de treino, guarde a instalação como primeiro commit (é a base de comparação) e escreva um teste de verdade:
+
+<!-- practice:begin -->
+```bash
+git init -b main practice && cd practice
+git config user.name "Practice" && git config user.email "practice@example.invalid"
+bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .
+git add -A && git add --chmod=+x scripts/gr/*.sh
+git commit -m "chore: install guardrails"
+git switch -c feat/greeting
+mkdir -p tests
+echo 'greet() { echo "Hello, $1!"; }' > greet.sh
+echo 'source greet.sh && [ "$(greet Ana)" = "Hello, Ana!" ]' > tests/greet.test.sh
+echo 'run unit bash tests/greet.test.sh' > .gr/checks.sh
+GR_STRICT=1 bash scripts/gr/check.sh --quick
+```
+<!-- practice:end -->
+
+Resultado esperado (a linha `secrets` mostra `PASS` se você tem o gitleaks):
+
+```
+PASS  unit
+SKIP  secrets  (gitleaks not installed)
+N/A   ds-lint  (no .gr/ds.conf)
+PASS  brain-lint
+RESULT: PASS (1 skipped: secrets)
+```
+
+Agora estrague o `greet.sh` de propósito, rode o último comando de novo e veja `RESULT: FAIL`. Desfaça e faça o commit. Depois peça ao agente uma mudança pequena, com teste, e confira cada passo:
+
+1. **Proposta:** o agente diz o nível e o plano. O plano é o que você pediu?
+2. **Diff:** rode `git status --short` (`??` marca arquivo novo, que o `git diff` não mostra), depois `git add -A` e `git diff --staged`. Você sabe explicar cada linha?
+3. **Testes:** rode `scripts/gr/check.sh` você mesmo e leia também as linhas `SKIP` e `N/A`.
+4. **Revisão:** peça o `gr-review` em sessão nova. É conselho, não aprovação.
+
+Se o agente pedir senha, token ou arquivo `.env`, pare e não cole nada.
 
 ## Regras de ouro
 
@@ -95,7 +143,7 @@ O agente é um assistente rápido que não conhece o negócio e erra com confian
 2. Confira se ele mexeu só no que foi pedido. Mudança fora do escopo volta.
 3. Rode os testes você mesmo e veja o resultado, não só a afirmação de que passaram. No `scripts/gr/check.sh`, `PASS` quer dizer “passou o que foi executado”: leia as linhas `SKIP` (ferramenta não instalada) e `N/A` (não configurado) antes de confiar no resultado.
 4. Procure sinais de alerta: testes apagados ou com `skip`, `catch` vazio, valores fixos no código, dependência nova, permissão ampliada.
-5. Para tarefas padrão e críticas, peça uma segunda revisão a um agente em sessão nova, que não viu a implementação. Essa revisão é consultiva: aponta problemas, mas não aprova. Quem aceita a mudança é uma pessoa que não é o autor.
+5. Para tarefas padrão e críticas, peça uma segunda revisão a um agente em sessão nova, que não viu a implementação. Essa revisão é consultiva: aponta problemas, mas não aprova. Quem aceita a mudança é uma pessoa que não é o autor (trabalha sozinho? Veja “Quando você trabalha sozinho”).
 
 **Limites de permissão do agente**
 
@@ -103,7 +151,7 @@ Configure as permissões no projeto (no Claude Code, `.claude/settings.json`) an
 
 | Permitido | Pedir confirmação | Bloqueado |
 | --- | --- | --- |
-| Ler arquivos do projeto | Instalar dependências (npm, pip, npx, pnpm, yarn, cargo, go…) | Acessar produção ou credenciais reais |
+| Ler arquivos do projeto | Instalar dependências (npm, pip, npx, pnpm, yarn, cargo, go…) | Acessar produção ou credenciais reais; usar a ferramenta PowerShell (no Windows o agente usa o Git Bash) |
 | Rodar os scripts `scripts/gr/` | Qualquer `git push` (no OpenCode: bloqueado) | `git push` para o main, `push --force` |
 | Editar arquivos no branch da tarefa | Acessar a internet | Ler ou editar `.env`, chaves e arquivos de segredos |
 | Ver `git status`, `git diff` e `git log` | Criar commits; editar CI, permissões do agente ou `.gr/`; rodar Docker | Apagar arquivos fora do projeto, `rm -rf` |
@@ -286,15 +334,32 @@ O PR só é aberto quando o checklist do nível da tarefa está completo. Copie 
 - [ ] Documentação e `.env.example` atualizados, se algo mudou. Se a interface mudou: regras U1 a U10 atendidas e prints dos estados no PR.
 - [ ] Cérebro atualizado: entradas afetadas e `brain/INDEX.md`.
 - [ ] Revisão por agente em sessão nova feita, e os apontamentos tratados.
-- [ ] Revisor humano indicado no PR.
+- [ ] Revisor humano que não é o autor indicado no PR (ou modo solo, veja abaixo).
 
 **Crítica (tudo do padrão, mais)**
 
-- [ ] Opção de solução aprovada por sênior e registrada em `docs/adr/`.
+- [ ] Opção de solução aprovada por sênior (no modo solo, escolhida pelo dono) e registrada em `docs/adr/`.
 - [ ] Triagem de dados pessoais registrada; se aplicável, regras da seção “Dados pessoais” atendidas.
 - [ ] Testes de permissão e de isolamento entre clientes, quando houver.
 - [ ] Plano de rollback descrito: como desfazer se der errado em produção.
-- [ ] Aprovação de um sênior no PR antes do merge.
+- [ ] Aprovação de um sênior que não é o autor no PR antes do merge (ou modo solo, veja abaixo).
+
+## Quando você trabalha sozinho
+
+Ninguém é revisor independente de si mesmo. Se não há outra pessoa, não marque a caixa de revisor: registre que a revisão **não aconteceu** e reduza o risco de outras formas. Para isso, escreva `Review mode: solo` na parte do projeto no `AGENTS.md`. O padrão é `team`. Mudar para `solo` é decisão do dono, num PR próprio: vale o modo que já estava no `main` antes do PR. Time não usa o modo solo para pular um revisor que faltou.
+
+| Nível | No modo solo |
+| --- | --- |
+| Trivial | Você lê o diff e o CI está verde |
+| Padrão | O mesmo, mais revisão de IA em sessão nova e a sua leitura do diff em outro momento, de preferência no dia seguinte |
+| Crítica | Tudo do padrão, mais o aceite do risco escrito no PR: risco, o que não foi verificado, como desfazer e data para reavaliar (também no `TASKS.md`) |
+
+**O limite:** login e controle de acesso, pagamentos, dados pessoais e mudanças irreversíveis em produção não podem chegar a clientes reais antes da revisão de uma pessoa de fora, mesmo com o aceite. Você pode fazer o merge, mas deixe desligado ou sem publicar para clientes até lá.
+
+- O agente prepara o texto do aceite, mas só a pessoa marca a caixa. Isso é uma regra, não uma trava: nenhum script impede, então faça você mesmo o merge.
+- O revisor de fora pode ser um freelancer por algumas horas, um conselheiro técnico ou outro fundador, em troca de revisões. Dê o menor acesso possível, sem credenciais de produção nem dados de clientes.
+- No GitHub, não exija aprovação nem revisão de code owners enquanto estiver sozinho: você não pode aprovar o próprio PR e usaria o bypass de administrador toda vez. Exija PR e CI verde, sem permitir bypass. Repositório privado no plano gratuito não tem proteção de branch: mude de plano ou confira o CI você mesmo antes de cada merge.
+- Quando entrar a segunda pessoa, volte para `team`, exija uma aprovação e revisem juntos os aceites em aberto.
 
 ## Quando parar e pedir ajuda
 
@@ -323,6 +388,8 @@ Este guia é para pessoas. Os agentes leem uma versão curta, em inglês, mantid
 | `scripts/gr/` | Verificações e utilitários do cérebro com saída curta |
 | `.claude/settings.json`, `opencode.json` | Permissões do agente e carregamento do cérebro no início da sessão |
 | `.github/` | Template de PR com os checklists por nível e CI com as verificações |
+
+**Ao atualizar o kit**, baixe a nova versão e rode o `sync.sh` **dela**, não o antigo que está no projeto (`bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .`), e confira à mão os arquivos que ele nunca sobrescreve: as caixas de revisão do `.github/pull_request_template.md` e as regras do `.claude/settings.json` e do `opencode.json`. No Windows, inclua os scripts com `git add --chmod=+x scripts/gr/*.sh`.
 
 Para mudar uma regra, altere o repositório agentic-dev-guardrails, publique uma nova versão e rode o `sync.sh` nos projetos. Não edite o bloco entre `gr:begin` e `gr:end` direto no projeto.
 

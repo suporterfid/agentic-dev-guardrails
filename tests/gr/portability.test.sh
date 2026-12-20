@@ -17,8 +17,10 @@ echo "x" > "$W/src/.agents/skills/gr-brain/references with space.md" 2>/dev/null
 # PATH without sha256sum (only shasum), if shasum exists.
 if command -v shasum >/dev/null 2>&1; then
   mkdir "$W/bin"
-  for t in bash sh git find sort xargs cat sed awk grep mkdir cp rm ln chmod touch tail head date dirname basename mktemp printf env wc tr cut python3 shasum perl ls id uname readlink pwd; do
-    for d in /usr/local/bin /usr/bin /bin; do [ -x "$d/$t" ] && { ln -s "$d/$t" "$W/bin/$t"; break; }; done
+  for t in bash sh git find sort xargs cat sed awk grep mkdir cp rm ln chmod touch tail head date dirname basename mktemp printf env wc tr cut python3 shasum perl ls id uname readlink pwd cmp; do
+    # Small wrappers, not links: on Windows "ln -s" copies the .exe away from its DLLs.
+    p="$(type -P "$t")" || continue
+    printf '#!/bin/sh\nexec "%s" "$@"\n' "$p" > "$W/bin/$t"; chmod +x "$W/bin/$t"
   done
   NOSHA="$W/bin"
 else NOSHA=""; fi

@@ -5,6 +5,7 @@ AGENTS.md            OWNER
 CLAUDE.md            OWNER
 opencode.json        OWNER
 /.agents/            OWNER
+/.gitattributes       OWNER
 /.claude/            OWNER
 /.github/            OWNER
 /.gr/                OWNER

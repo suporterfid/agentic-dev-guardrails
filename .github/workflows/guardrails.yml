@@ -23,13 +23,13 @@ jobs:
           persist-credentials: false # project checks run repo code; do not leave the token on disk
 
       - name: Brain lint
-        run: scripts/gr/brain-lint.sh
+        run: bash scripts/gr/brain-lint.sh
 
       - name: Token budget
-        run: scripts/gr/token-budget.sh
+        run: bash scripts/gr/token-budget.sh
 
       - name: Drift check (managed files unchanged)
-        run: scripts/gr/drift-check.sh
+        run: bash scripts/gr/drift-check.sh
 
       - name: Brain updated on feat/fix
         if: github.event_name == 'pull_request'
@@ -37,11 +37,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: scripts/gr/brain-required.sh
+        run: bash scripts/gr/brain-required.sh
 
       - name: Design-system lint (hard-coded UI values)
         if: hashFiles('.gr/ds.conf') != ''
-        run: scripts/gr/ds-lint.sh
+        run: bash scripts/gr/ds-lint.sh
 
       - name: Vulnerability scan (HIGH/CRITICAL)
         run: >
@@ -54,6 +54,10 @@ jobs:
           echo "GR_REQUIRE is set but .gr/checks.sh is missing, so no project checks run. Copy .gr/checks.example.sh."
           exit 1
 
+      - name: No project checks configured
+        if: hashFiles('.gr/checks.sh') == ''
+        run: echo "::warning::No .gr/checks.sh, so this job did NOT run the application's tests. Copy .gr/checks.example.sh."
+
       - name: Project checks
         # Runs only when the project defines .gr/checks.sh (install + lint + tests).
         # Add your toolchain setup step (setup-node, setup-python, setup-php) above this one.
@@ -62,4 +66,4 @@ jobs:
           # Steps your policy requires (space-separated step names, e.g. "shellcheck unit"):
           # set the repository variable GR_REQUIRE; a required step that is skipped or N/A fails the job.
           GR_REQUIRE: ${{ vars.GR_REQUIRE }}
-        run: scripts/gr/check.sh --quick
+        run: bash scripts/gr/check.sh --quick

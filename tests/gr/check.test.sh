@@ -16,12 +16,22 @@ cd "$W" && git init -q p && cd p || exit 1
 "$REPO/scripts/gr/sync.sh" "$REPO" . >/dev/null 2>&1
 out="$(scripts/gr/check.sh --quick)"; rc=$?
 check "no project step -> PASS (partial), exit 0" '[ $rc = 0 ] && grep -q "RESULT: PASS (partial" <<< "$out"'
-GR_STRICT=1 scripts/gr/check.sh --quick >/dev/null; rc=$?
-check "GR_STRICT=1 makes partial fail" '[ $rc = 1 ]'
+out="$(GR_STRICT=1 scripts/gr/check.sh --quick)"; rc=$?
+check "GR_STRICT=1 makes partial fail, text and exit code agree" '[ $rc = 1 ] && grep -qx "RESULT: FAIL" <<< "$out" && ! grep -q "RESULT: PASS" <<< "$out"'
+check "GR_STRICT=1 failure says why" 'grep -q "^FAIL  project-checks .*no project test or lint step ran" <<< "$out"'
+check "team mode prints no review note" '! grep -q "^NOTE  review mode" <<< "$out"'
+sed 's/^- Review mode: team/- Review mode: solo/' AGENTS.md > a.tmp && cat a.tmp > AGENTS.md && rm a.tmp
+out="$(bash scripts/gr/check.sh --quick)"
+check "solo mode prints a reminder" 'grep -q "^NOTE  review mode is solo: no independent review" <<< "$out" && grep -q "^RESULT: PASS" <<< "$out"'
 echo 'run npm-audit true' > .gr/checks.sh
 GR_STRICT=1 scripts/gr/check.sh --quick >/dev/null; rc=$?
 check "dependency audit alone is still partial" '[ $rc = 1 ]'
 echo 'run unit true' > .gr/checks.sh
+out="$(GR_STRICT=1 scripts/gr/check.sh --quick)"; rc=$?
+check "GR_STRICT=1 passes when a project step ran" '[ $rc = 0 ] && grep -q "^RESULT: PASS" <<< "$out"'
+chmod -x scripts/gr/brain-lint.sh
+check "works when Git lost the executable bit (Windows installs)" 'bash scripts/gr/check.sh --quick >/dev/null'
+chmod +x scripts/gr/brain-lint.sh
 # Fake gitleaks so the secrets step runs whatever is installed on this machine.
 mkdir -p "$W/bin" && printf '#!/bin/sh\nexit 0\n' > "$W/bin/gitleaks" && chmod +x "$W/bin/gitleaks"
 out="$(PATH="$W/bin:$PATH" scripts/gr/check.sh --quick)"; rc=$?

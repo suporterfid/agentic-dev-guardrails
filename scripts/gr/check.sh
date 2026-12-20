@@ -4,7 +4,7 @@
 # Usage: scripts/gr/check.sh [--quick]   (--quick skips slow audits)
 # Step states: PASS ran and passed · FAIL ran and failed · SKIP applies but the tool is missing · N/A not configured here.
 # RESULT means "passed what ran": it names skipped steps, e.g. "RESULT: PASS (2 skipped: secrets, trivy)".
-# RESULT is "PASS (partial)" when no project step (tests/lint) ran; GR_STRICT=1 makes that a failure.
+# RESULT is "PASS (partial)" when no project step (tests/lint) ran; GR_STRICT=1 turns that into "RESULT: FAIL".
 # GR_REQUIRE="unit shellcheck" (space-separated step names) fails the run unless each named step ran
 #   (skipped, N/A, left out by --quick, or a misspelled name all fail). In CI it needs .gr/checks.sh.
 # Project-specific steps: create .gr/checks.sh (see .gr/checks.example.sh); it replaces stack auto-detection.
@@ -72,15 +72,20 @@ if has gitleaks; then run secrets gitleaks detect --no-banner --redact; else ski
 if [ "$QUICK" = 0 ]; then
   if has trivy; then run trivy trivy fs -q --severity HIGH,CRITICAL --exit-code 1 .; else skip trivy "trivy not installed"; fi
 fi
-if [ -f .gr/ds.conf ]; then run ds-lint scripts/gr/ds-lint.sh; else na ds-lint "no .gr/ds.conf"; fi
-run brain-lint scripts/gr/brain-lint.sh
+if [ -f .gr/ds.conf ]; then run ds-lint bash scripts/gr/ds-lint.sh; else na ds-lint "no .gr/ds.conf"; fi
+run brain-lint bash scripts/gr/brain-lint.sh
 
 # A required step fails unless it actually ran: skipped, N/A, left out by --quick or misspelled.
 for req in ${GR_REQUIRE:-}; do
   case "$RAN_STEPS" in *" $req "*) ;; *) SUMMARY+=("FAIL  $req  (required by GR_REQUIRE but did not run)"); FAIL=1 ;; esac
 done
 
+if [ "$PROJECT_RAN" = 0 ] && [ "${GR_STRICT:-0}" = 1 ]; then
+  SUMMARY+=("FAIL  project-checks  (GR_STRICT=1 but no project test or lint step ran; define them in .gr/checks.sh)"); FAIL=1
+fi
+
 printf '%s\n' "${SUMMARY[@]}"
+if grep -qE '^- Review mode: solo' AGENTS.md 2>/dev/null; then echo "NOTE  review mode is solo: no independent review happens here"; fi
 if [ "$FAIL" = 1 ]; then echo "RESULT: FAIL"; exit 1; fi
 detail=""
 [ "$PROJECT_RAN" = 0 ] && detail="partial"
@@ -90,8 +95,5 @@ if [ "${#SKIPPED[@]}" -gt 0 ]; then
 fi
 if [ -z "$detail" ]; then echo "RESULT: PASS"; exit 0; fi
 echo "RESULT: PASS ($detail)"
-if [ "$PROJECT_RAN" = 0 ]; then
-  echo "No project test or lint step ran; define them in .gr/checks.sh"
-  [ "${GR_STRICT:-0}" = 1 ] && exit 1
-fi
+if [ "$PROJECT_RAN" = 0 ]; then echo "No project test or lint step ran; define them in .gr/checks.sh"; fi
 exit 0
