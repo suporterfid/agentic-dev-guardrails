@@ -16,7 +16,7 @@ for r in 'Read(./**/.env)' 'Read(./**/.env.*)' 'Read(./**/*.key)' 'Read(./**/id_
          'Bash(git push origin HEAD:main:*)' 'Bash(git push --force-with-lease:*)' 'Bash(git push --force:*)'; do
   check "claude denies $r" "has_rule \"\$C\" '\"$r\" in d[\"permissions\"][\"deny\"]'"
 done
-for r in 'Bash(npx:*)' 'Bash(pnpm add:*)' 'Bash(yarn add:*)' 'Bash(uv add:*)' 'Bash(cargo add:*)' 'Bash(go get:*)' 'Bash(git push:*)' 'Edit(./.github/workflows/**)'; do
+for r in 'Bash(npx:*)' 'Bash(pnpm add:*)' 'Bash(yarn add:*)' 'Bash(uv add:*)' 'Bash(cargo add:*)' 'Bash(go get:*)' 'Bash(git push:*)' 'Edit(./.github/workflows/**)' 'Edit(./.claude/**)' 'Bash(bunx:*)' 'Bash(uvx:*)'; do
   check "claude asks $r" "has_rule \"\$C\" '\"$r\" in d[\"permissions\"][\"ask\"]'"
 done
 for k in read edit; do

@@ -97,7 +97,7 @@ Text alone can be ignored by an agent; the rules that matter most also have a de
 | R9 Stop when unsure | AGENTS.md | — | — | — |
 | R10 Explicit final state | AGENTS.md, gr-finish | — | `brain-required` on feat/fix PRs | PR template |
 
-Permission limits: Claude Code `Read`/`Edit` deny rules cover its file tools, not every shell command (an allowed `rg` or `cat` can still read a file), and `.claude/settings.json`/`opencode.json` are seeded once: after updating, copy new rules from this repo by hand. Secret scanning in CI stays the backstop.
+Permission limits: Claude Code `Read`/`Edit` deny rules cover its file tools, not every shell command (an allowed `rg` or `cat` can still read a file), and `.claude/settings.json`/`opencode.json` are seeded once: after updating, copy new rules from this repo by hand. Prefix rules cannot catch every command form (e.g. `git push origin x:main`), so `git push` always asks and branch protection is the real gate. Claude's deny rules also cover `.env.example`; OpenCode allows it. Secret scanning in CI stays the backstop.
 
 ## Token-efficiency design
 

@@ -18,6 +18,7 @@ lint_fails_with() { out="$(scripts/gr/brain-lint.sh)"; [ $? = 1 ] && grep -q -- 
 cd "$W" && git init -q p && cd p || exit 1
 "$REPO/scripts/gr/sync.sh" "$REPO" . >/dev/null 2>&1
 L=brain/lessons
+check "sync seeds INDEX with today's date" 'grep -qx "date: $(date +%Y-%m-%d)" brain/INDEX.md'
 entry $L/a.md lesson-a lesson active 2026-12-20 ok
 check "valid entry passes" 'scripts/gr/brain-lint.sh >/dev/null'
 entry $L/b.md lesson-b lesson whatever 2026-12-20 ok
@@ -28,6 +29,8 @@ entry $L/b.md lesson-b lesson active 2026-12-20 "$(printf 'x%.0s' $(seq 121))"
 check "summary over 120 fails" 'lint_fails_with "120"'; rm $L/b.md
 entry $L/b.md lesson-a lesson active 2026-12-20 ok
 check "duplicate id fails" 'lint_fails_with "duplicate id"'; rm $L/b.md
+entry $L/b.md lesson-b memo active 2026-12-20 ok
+check "unknown type fails" 'lint_fails_with "unknown type"'; rm $L/b.md
 entry $L/b.md bug-b bug active 2026-12-20 ok
 check "type in wrong folder fails" 'lint_fails_with "belongs in"'; rm $L/b.md
 printf -- '---\nid: lesson-c\ntype: lesson\ndate: 2026-12-20\nsummary: s\n---\nstatus: active\n' > $L/c.md

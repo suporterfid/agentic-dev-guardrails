@@ -45,7 +45,7 @@ while IFS= read -r f; do
   case " $IDS " in *" $id "*) err "$f: duplicate id '$id'" ;; esac
   IDS="$IDS $id"
   n=$(wc -l < "$f")
-  [ "$n" -le 40 ] || warn "$f: $n lines (target <=40)"
+  [ "$f" = "$B/INDEX.md" ] || [ "$n" -le 40 ] || warn "$f: $n lines (target <=40)"
 done < <(find "$B" -name '*.md' -type f | sort)
 
 SECRET_RE='(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|(password|passwd|secret|api[_-]?key|token)[[:space:]]*[:=][[:space:]]*[^[:space:]<{]{6,})'
