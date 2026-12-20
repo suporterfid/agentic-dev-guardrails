@@ -18,7 +18,7 @@ O nível define quanto cuidado a tarefa exige. Na dúvida entre dois níveis, es
 | Nível | Exemplos | O que é obrigatório |
 | --- | --- | --- |
 | Trivial | Corrigir texto, ajustar estilo, renomear variável, atualizar documentação | Build e testes passando, registro curto no cérebro do projeto |
-| Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão consultiva de uma IA em sessão nova e aceite de outra pessoa |
+| Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão consultiva de uma IA em sessão nova e aceite de outra pessoa (ou modo solo) |
 | Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior que não seja o autor antes de começar e antes do merge (sem essa pessoa, a tarefa fica pendente: trabalhe em branch, não chame de aprovada; quem trabalha sozinho segue “Quando você trabalha sozinho”), opções de solução comparadas, triagem de dados pessoais |
 
 A tarefa muda de nível no meio do caminho? Pare, reclassifique e siga as regras do novo nível.
@@ -143,7 +143,7 @@ O agente é um assistente rápido que não conhece o negócio e erra com confian
 2. Confira se ele mexeu só no que foi pedido. Mudança fora do escopo volta.
 3. Rode os testes você mesmo e veja o resultado, não só a afirmação de que passaram. No `scripts/gr/check.sh`, `PASS` quer dizer “passou o que foi executado”: leia as linhas `SKIP` (ferramenta não instalada) e `N/A` (não configurado) antes de confiar no resultado.
 4. Procure sinais de alerta: testes apagados ou com `skip`, `catch` vazio, valores fixos no código, dependência nova, permissão ampliada.
-5. Para tarefas padrão e críticas, peça uma segunda revisão a um agente em sessão nova, que não viu a implementação. Essa revisão é consultiva: aponta problemas, mas não aprova. Quem aceita a mudança é uma pessoa que não é o autor.
+5. Para tarefas padrão e críticas, peça uma segunda revisão a um agente em sessão nova, que não viu a implementação. Essa revisão é consultiva: aponta problemas, mas não aprova. Quem aceita a mudança é uma pessoa que não é o autor (trabalha sozinho? Veja “Quando você trabalha sozinho”).
 
 **Limites de permissão do agente**
 
@@ -338,7 +338,7 @@ O PR só é aberto quando o checklist do nível da tarefa está completo. Copie 
 
 **Crítica (tudo do padrão, mais)**
 
-- [ ] Opção de solução aprovada por sênior e registrada em `docs/adr/`.
+- [ ] Opção de solução aprovada por sênior (no modo solo, escolhida pelo dono) e registrada em `docs/adr/`.
 - [ ] Triagem de dados pessoais registrada; se aplicável, regras da seção “Dados pessoais” atendidas.
 - [ ] Testes de permissão e de isolamento entre clientes, quando houver.
 - [ ] Plano de rollback descrito: como desfazer se der errado em produção.
@@ -346,18 +346,19 @@ O PR só é aberto quando o checklist do nível da tarefa está completo. Copie 
 
 ## Quando você trabalha sozinho
 
-Ninguém é revisor independente de si mesmo. Se não há outra pessoa, não marque a caixa de revisor: registre que a revisão **não aconteceu** e reduza o risco de outras formas. Para isso, escreva `Review mode: solo` na parte do projeto no `AGENTS.md`. O padrão é `team`, e só o dono do projeto muda, nunca o agente.
+Ninguém é revisor independente de si mesmo. Se não há outra pessoa, não marque a caixa de revisor: registre que a revisão **não aconteceu** e reduza o risco de outras formas. Para isso, escreva `Review mode: solo` na parte do projeto no `AGENTS.md`. O padrão é `team`. Mudar para `solo` é decisão do dono, num PR próprio: vale o modo que já estava no `main` antes do PR. Time não usa o modo solo para pular um revisor que faltou.
 
 | Nível | No modo solo |
 | --- | --- |
 | Trivial | Você lê o diff e o CI está verde |
 | Padrão | O mesmo, mais revisão de IA em sessão nova e a sua leitura do diff em outro momento, de preferência no dia seguinte |
 | Crítica | Tudo do padrão, mais o aceite do risco escrito no PR: risco, o que não foi verificado, como desfazer e data para reavaliar (também no `TASKS.md`) |
-| Crítica que pode prejudicar outras pessoas | Revisor de fora antes de chegar a clientes reais: login e controle de acesso, pagamentos, dados pessoais e mudanças irreversíveis em produção |
 
-- O agente prepara o texto do aceite, mas só a pessoa marca a caixa.
+**O limite:** login e controle de acesso, pagamentos, dados pessoais e mudanças irreversíveis em produção não podem chegar a clientes reais antes da revisão de uma pessoa de fora, mesmo com o aceite. Você pode fazer o merge, mas deixe desligado ou sem publicar para clientes até lá.
+
+- O agente prepara o texto do aceite, mas só a pessoa marca a caixa. Isso é uma regra, não uma trava: nenhum script impede, então faça você mesmo o merge.
 - O revisor de fora pode ser um freelancer por algumas horas, um conselheiro técnico ou outro fundador, em troca de revisões. Dê o menor acesso possível, sem credenciais de produção nem dados de clientes.
-- No GitHub, não exija uma aprovação enquanto estiver sozinho: você não pode aprovar o próprio PR e usaria o bypass de administrador toda vez. Exija PR e CI verde, sem permitir bypass.
+- No GitHub, não exija aprovação nem revisão de code owners enquanto estiver sozinho: você não pode aprovar o próprio PR e usaria o bypass de administrador toda vez. Exija PR e CI verde, sem permitir bypass. Repositório privado no plano gratuito não tem proteção de branch: mude de plano ou confira o CI você mesmo antes de cada merge.
 - Quando entrar a segunda pessoa, volte para `team`, exija uma aprovação e revisem juntos os aceites em aberto.
 
 ## Quando parar e pedir ajuda

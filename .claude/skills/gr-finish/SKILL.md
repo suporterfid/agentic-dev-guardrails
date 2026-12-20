@@ -19,10 +19,11 @@ Done when
   design-system changes documented in `docs/design/design-system.md` ·
   permission and tenant-isolation tests · rollback plan · approval before merge by a senior who is not the author.
   No such person? Say "L3 pending independent review", keep the PR draft, never call it approved.
-- Solo (`Review mode: solo` in AGENTS.md; missing → team): the owner may instead accept the risk in the PR. You draft the risk,
-  what was not verified and the rollback; only the owner ticks the box. Report "solo accepted, no independent review".
-  Not valid for user login/access control, payments, personal data or irreversible production changes that reach real
-  customers: those stay pending until an outside person reviews them.
+- Solo mode = `Review mode: solo` in AGENTS.md on `main` before this PR; missing → team. Switching to solo is its own L3 PR.
+  - Solo L2: the owner reads the diff again at another time and writes the date. No risk acceptance needed.
+  - Solo L3: the owner may accept the risk in the PR instead of the senior approval. You draft risk, what was not verified and
+    rollback; only the owner ticks the box. Report "solo accepted, no independent review", never "approved".
+  - User login and access control, payments, personal data and irreversible production changes must not reach real customers before an outside person reviews them, even with a solo acceptance.
 
 Final report (≤10 lines):
 ```

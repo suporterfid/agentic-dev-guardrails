@@ -13,7 +13,7 @@ Windows support (ADR 0003) and third audit (base 8bec9ae):
 - `GR_STRICT=1` with no project test or lint step now prints `RESULT: FAIL` and the reason (it printed PASS and exited 1).
 - The CI job warns when `.gr/checks.sh` is missing, because the application's tests did not run.
 - README and PT-BR guide: TL;DR (README), opening for each audience, a copy-paste practice block that a test runs, how to review new files, Windows section, files to migrate by hand, a tag check that fails when the tag is missing. CONTRIBUTING has a release checklist.
-- Solo mode for projects with one person (ADR 0004): `Review mode: solo` in AGENTS.md lets the owner record a risk acceptance in the PR instead of a review that cannot happen; it is never called approval, only a person ticks it, and changes that can harm customers still need an outside reviewer. The default is `team`. Existing installs: copy the new PR template lines by hand.
+- Solo mode for projects with one person (ADR 0004): `Review mode: solo` in AGENTS.md lets the owner record a risk acceptance in the PR instead of a review that cannot happen; it is never called approval, only a person ticks it, and login, payments, personal data and irreversible production changes still need an outside reviewer before they reach customers. `check.sh` prints a reminder in solo mode. The default is `team`. Existing installs: copy the new PR template lines by hand.
 - New recipe for read-only external context: docs/guide/external-context.md.
 
 Second audit (base 1e22121):

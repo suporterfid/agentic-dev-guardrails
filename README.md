@@ -23,7 +23,7 @@ bash scripts/gr/check.sh
 
 1. **Before you commit:** review the new files with `git status --short`. Fill in your stack and commands in `AGENTS.md`, and your real tests in `.gr/checks.sh` (until then the result says `partial`). On Windows, also run `git add --chmod=+x scripts/gr/*.sh`.
 2. **Every day:** ask your agent as usual. It states a risk level (L1 trivial, L2 standard, L3 critical), shows a plan from L2 up, and ends with the output of `check.sh`.
-3. **Yours to do:** read the diff, approve and merge. Protect `main` on GitHub, or a red check blocks nothing.
+3. **Yours to do:** read the diff, get it reviewed by someone else ([working alone?](#working-alone-solo-founder-or-maintainer)) and merge. Protect `main` on GitHub, or a red check blocks nothing.
 
 Never used an agent? Start with [Path A](#path-a--guided-first-time-with-coding-agents). Already have the kit? See [Update](#update).
 
@@ -148,7 +148,7 @@ Then:
 4. Projects with UI: fill `docs/design/design-system.md` and copy `.gr/ds.example.conf` to `.gr/ds.conf`.
 5. Run `scripts/gr/token-budget.sh` and `scripts/gr/check.sh`.
 6. Protect `main` on GitHub: pull request and green CI required.
-7. Copy `.gr/CODEOWNERS.example` to `.github/CODEOWNERS`, set the owner, and enable "Require review from Code Owners" so guardrail changes (L3) need a senior.
+7. Copy `.gr/CODEOWNERS.example` to `.github/CODEOWNERS`, set the owner, and, in teams, enable "Require review from Code Owners" so guardrail changes (L3) need a senior. Working alone: leave that option off, or you lock yourself out.
 
 ## Update
 
@@ -217,21 +217,23 @@ What the checks prove, and what they do not:
 
 > **The actor must not be the only verifier.** Treat changes to policy, permissions, approval rules, update mechanisms, required checks, exemptions, their baselines and audit evidence as L3. A coding agent may propose these changes, but may not approve its own work, modify protection settings, grant exceptions, or use merge credentials. A second AI review is advisory, not human approval. Require an independent maintainer to review the exact revision, and rerun required checks after changes. Keep minimum evidence: policy revision, reviewed code revision, checks run, skipped checks, and the decision owner. Missing required evidence blocks merge.
 >
-> In team repositories, enforce these decisions outside the candidate change: protected branches or rulesets, required human review and checks supplied from a trusted source where supported, no routine bypass, and independent ownership of policy changes. The trusted gate evaluates the proposed files as data rather than executing scripts from the candidate branch. Run ordinary project tests separately with limited permissions. When independent approval is not available, say so; keep the change in a branch or sandbox rather than presenting it as approved for production. The only exception is a recorded solo acceptance, described next.
+> In team repositories, enforce these decisions outside the candidate change: protected branches or rulesets, required human review and checks supplied from a trusted source where supported, no routine bypass, and independent ownership of policy changes. The trusted gate evaluates the proposed files as data rather than executing scripts from the candidate branch. Run ordinary project tests separately with limited permissions. When independent approval is not available, say so; keep the change in a branch or sandbox rather than presenting it as approved for production.
 
 ### Working alone (solo founder or maintainer)
 
-Nobody can be their own independent reviewer. Do not tick that box because it is there: say that the review did not happen, and reduce the risk in other ways. Set `Review mode: solo` in the project section of `AGENTS.md` (the default is `team`; changing it is the owner's decision, never the agent's).
+Nobody can be their own independent reviewer. Do not tick that box because it is there: say that the review did not happen, and reduce the risk in other ways. Set `Review mode: solo` in the project section of `AGENTS.md` (the default is `team`). Switching is the owner's decision, in its own L3 PR: the mode that counts is the one on `main` before the PR. Teams do not use solo mode to skip a missing reviewer.
 
 | Level | In solo mode |
 | --- | --- |
 | L1 | You read the diff; CI is green |
 | L2 | L1, plus `gr-review` in a new session, and you read the diff again at another time (ideally the next day) |
 | L3 | L2, plus a solo acceptance in the PR: risk accepted, what was not verified, rollback, and a date to look again (also in `TASKS.md`) |
-| L3 that can harm other people | An outside reviewer before it reaches real customers: user login and access control, payments, personal data, irreversible production changes |
 
+**The limit:** User login and access control, payments, personal data and irreversible production changes must not reach real customers before an outside person reviews them, even with a solo acceptance. You may merge them, but keep them switched off or undeployed for customers until then.
+
+- **What enforces this:** nothing automatic. `check.sh` prints a reminder in solo mode, but the mode and the boxes are policy, and an agent using your GitHub login could tick them. Keep merging for yourself.
 - **Finding an outside reviewer:** a freelancer for a few hours, a technical advisor, or another founder in exchange for reviews. Give the least access that works, with no production credentials or customer data.
-- **GitHub:** do not require one approval while you are alone. You cannot approve your own PR, so you would use the administrator bypass every time. Require a PR and green checks instead, with "Do not allow bypassing the above settings" on.
+- **GitHub:** leave "Require approvals" and "Require review from Code Owners" off while you are alone. You cannot approve your own PR, so you would use the administrator bypass every time. Require a PR and green checks instead, with "Do not allow bypassing the above settings" on. Private repos on GitHub Free have no branch protection: upgrade, or check CI yourself before every merge.
 - **End of solo mode:** when a second person joins, change to `team`, require one approval, and review the open solo acceptances together.
 
 Install checklist (light kit):

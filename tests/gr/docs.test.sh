@@ -23,9 +23,13 @@ check "CODEOWNERS covers install docs and guide" 'for p in README.md /docs/guide
 check "gr-review verdict is advisory, never approve" 'grep -q "^End with one line: .Verdict: no blocking findings | changes required" .agents/skills/gr-review/SKILL.md && ! grep -qi "verdict: approve" .agents/skills/gr-review/SKILL.md'
 check "L3 without independent reviewer stays pending" 'grep -q "L3 pending independent review" .agents/skills/gr-finish/SKILL.md && grep -q "L3 pending independent review" .github/pull_request_template.md'
 T=.github/pull_request_template.md
-check "solo mode never reads as approval" 'grep -q "Solo mode: I accept the risk as owner" "$T" && [ "$(grep -c "No independent review happened" "$T")" = 2 ]'
-check "the agent may not tick review boxes or change the mode" 'grep -q "^- R1 .*never approve.*Review mode.*solo-acceptance box" AGENTS.md && [ "$(grep -c "never the agent" "$T")" = 2 ]'
-check "customer-harm changes need an outside reviewer everywhere" 'for f in "$T" README.md .agents/skills/gr-finish/SKILL.md; do tr "\n" " " < "$f" | grep -qE "payments, personal data.{0,60}irreversible production changes" || exit 1; done; grep -q "pagamentos, dados pessoais e mudanças irreversíveis em produção" "$G"'
-check "new projects start in team mode" 'grep -q "^- Review mode: team" templates/project/AGENTS-project.md'
+# Whole sentences, not keywords: turning "not" into "also" must fail here.
+F=.agents/skills/gr-finish/SKILL.md; L="User login and access control, payments, personal data and irreversible production changes must not reach real customers before an outside person reviews them, even with a solo acceptance."
+flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
+check "solo acceptance is never approval" 'grep -qF "**No independent review happened; this is not approval.**" "$T" && grep -qF "no independent review\", never \"approved\"" "$F"'
+check "agent never ticks a person's box or switches the mode alone" 'grep -qF "switch \`Review mode\` unless the owner asks, or tick a box that says a person read, reviewed or accepted." AGENTS.md && grep -q "^- R1 .*never approve, merge, grant exceptions" AGENTS.md && grep -qF "only the owner ticks the box" "$F" && [ "$(grep -c "never the agent" "$T")" = 3 ]'
+check "mode comes from main and defaults to team" 'grep -qF "on \`main\` before this PR; missing → team" "$F" && grep -qF "only if \`Review mode: solo\`" .agents/skills/gr-review/SKILL.md'
+check "same customer limit in every document" 'for f in "$T" "$F" README.md docs/adr/0004-solo-mode.md; do flat "$f" | grep -qF "$L" || exit 1; done; grep -qF "não podem chegar a clientes reais antes da revisão de uma pessoa de fora, mesmo com o aceite" "$G"'
+check "new projects start in team mode only" '[ "$(grep -c "^- Review mode:" templates/project/AGENTS-project.md)" = 1 ] && grep -q "^- Review mode: team " templates/project/AGENTS-project.md'
 [ "$FAIL" = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"
 exit "$FAIL"

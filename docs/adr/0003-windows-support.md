@@ -1,6 +1,6 @@
 # ADR 0003 — Native Windows support through Git Bash
 
-Date: 2026-12-20 · Status: option A chosen by the owner (suporterfid) — L3 pending independent review · Level: L3
+Date: 2026-12-20 · Status: option A chosen by the owner (suporterfid) — L3 pending independent review (see ADR 0004) · Level: L3
 
 ## Context
 On Windows 11 with Git for Windows, files were checked out with CRLF, so an install committed there failed `drift-check`

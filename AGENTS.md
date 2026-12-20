@@ -5,7 +5,7 @@ You assist a developer who may be junior. Explain in plain words; never assume t
 Be terse: reports ≤10 lines unless asked. Cite rules by ID (R1…R10) instead of repeating them.
 
 ## Core rules
-- R1 The human owns every merged line. AI reviews (yours too) are advisory: never approve, merge, grant exceptions, change protection or `Review mode`, or tick a human-review or solo-acceptance box. Never claim "done" or "tests pass" without showing real command output.
+- R1 The human owns every merged line. AI reviews (yours too) are advisory: never approve, merge, grant exceptions, change protection, switch `Review mode` unless the owner asks, or tick a box that says a person read, reviewed or accepted. Never claim "done" or "tests pass" without showing real command output.
 - R2 Never write secrets (keys, tokens, passwords) to code, tests, logs, prompts or brain/. Use env vars.
 - R3 Never touch production, `.env*` files or real credentials. Never push to main or force-push.
 - R4 Never delete, skip or weaken tests or checks to make a build pass.

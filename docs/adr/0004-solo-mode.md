@@ -16,10 +16,14 @@ exits: tick a box that is not true, or stay "pending" forever. A rule nobody can
 ## Decision
 Option A. `Review mode: team` is the default and applies when the line is missing. In solo mode the owner fills in risk, what was
 not verified, rollback and a date to look again. It is called "solo accepted, no independent review", never "approved". The agent
-may draft the text but never ticks the box or changes the mode. User login and access control, payments, personal data and
-irreversible production changes that reach real customers still need an outside reviewer.
+may draft the text but never ticks the box, and switches the mode only when the owner asks. The mode that counts is the one on
+`main` before the PR; switching is its own L3 PR. User login and access control, payments, personal data and irreversible production changes must not reach real customers before an outside person reviews them, even with a solo acceptance.
+
+This repo: the owner asked for solo mode here on 2026-12-20, in the PR that creates it (there was no earlier mode to use).
+People who install the kit are protected by pinned versions and by release notes that say no independent review happened.
 
 ## Consequences
 - This relaxes ADR 0002 and the third audit's advice for solo projects, and does not replace separation of duties.
-- The mode and the boxes are policy: no script or CI check enforces them.
+- The mode and the boxes are policy: no script or CI check enforces them. `check.sh` only prints a reminder.
+- ADR 0002, 0003 and 0004 share one status: no independent review. A solo acceptance, if the owner gives one, is in PR 8.
 - When a second person joins: switch to `team`, require one approval, and review the open solo acceptances.

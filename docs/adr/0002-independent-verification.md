@@ -1,6 +1,6 @@
 # ADR 0002 — Independent verification and external context (second audit)
 
-Date: 2026-12-20 · Status: proposed — L3 pending independent review (requested by the owner: "resolva todos os achados") · Level: L3
+Date: 2026-12-20 · Status: proposed — L3 pending independent review (see ADR 0004) (requested by the owner: "resolva todos os achados") · Level: L3
 Note (2026-12-20): merged in PR 6 with no independent human review recorded on GitHub; `main` requires 0 approvals and has one
 maintainer. A later review must be recorded as post-merge, with its own date.
 

@@ -19,6 +19,10 @@ check "no project step -> PASS (partial), exit 0" '[ $rc = 0 ] && grep -q "RESUL
 out="$(GR_STRICT=1 scripts/gr/check.sh --quick)"; rc=$?
 check "GR_STRICT=1 makes partial fail, text and exit code agree" '[ $rc = 1 ] && grep -qx "RESULT: FAIL" <<< "$out" && ! grep -q "RESULT: PASS" <<< "$out"'
 check "GR_STRICT=1 failure says why" 'grep -q "^FAIL  project-checks .*no project test or lint step ran" <<< "$out"'
+check "team mode prints no review note" '! grep -q "^NOTE  review mode" <<< "$out"'
+sed 's/^- Review mode: team/- Review mode: solo/' AGENTS.md > a.tmp && cat a.tmp > AGENTS.md && rm a.tmp
+out="$(bash scripts/gr/check.sh --quick)"
+check "solo mode prints a reminder" 'grep -q "^NOTE  review mode is solo: no independent review" <<< "$out" && grep -q "^RESULT: PASS" <<< "$out"'
 echo 'run npm-audit true' > .gr/checks.sh
 GR_STRICT=1 scripts/gr/check.sh --quick >/dev/null; rc=$?
 check "dependency audit alone is still partial" '[ $rc = 1 ]'

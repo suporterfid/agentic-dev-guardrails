@@ -85,6 +85,7 @@ if [ "$PROJECT_RAN" = 0 ] && [ "${GR_STRICT:-0}" = 1 ]; then
 fi
 
 printf '%s\n' "${SUMMARY[@]}"
+if grep -qE '^- Review mode: solo' AGENTS.md 2>/dev/null; then echo "NOTE  review mode is solo: no independent review happens here"; fi
 if [ "$FAIL" = 1 ]; then echo "RESULT: FAIL"; exit 1; fi
 detail=""
 [ "$PROJECT_RAN" = 0 ] && detail="partial"
