@@ -2,7 +2,10 @@
 # Run project checks with compact output (one line per step).
 # Full logs go to .gr/logs/<step>.log; on failure only the last 15 lines are printed.
 # Usage: scripts/gr/check.sh [--quick]   (--quick skips slow audits)
+# Step states: PASS ran and passed · FAIL ran and failed · SKIP applies but the tool is missing · N/A not configured here.
+# RESULT means "passed what ran": it names skipped steps, e.g. "RESULT: PASS (2 skipped: secrets, trivy)".
 # RESULT is "PASS (partial)" when no project step (tests/lint) ran; GR_STRICT=1 makes that a failure.
+# GR_REQUIRE="secrets shellcheck" (space-separated step names) fails the run if a required step did not run.
 # Project-specific steps: create .gr/checks.sh (see .gr/checks.example.sh); it replaces stack auto-detection.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 1
@@ -28,7 +31,10 @@ run() { # run <name> <command...>
   fi
   return 0
 }
-skip() { SUMMARY+=("SKIP  $1  ($2)"); }
+SKIPPED=()
+skip() { SUMMARY+=("SKIP  $1  ($2)"); SKIPPED+=("$1"); }   # applies, but the tool is missing
+na() { SUMMARY+=("N/A   $1  ($2)"); NOTRUN+=("$1"); }      # not configured in this project
+NOTRUN=()
 has() { command -v "$1" >/dev/null 2>&1; }
 npm_has_script() { node -e "const s=require('./package.json').scripts||{};process.exit(s['$1']?0:1)" 2>/dev/null; }
 
@@ -37,9 +43,9 @@ if [ -f .gr/checks.sh ]; then
   source .gr/checks.sh
 else
   if [ -f package.json ] && has node; then
-    if npm_has_script lint; then run npm-lint npm run -s lint; else skip npm-lint "no lint script"; fi
+    if npm_has_script lint; then run npm-lint npm run -s lint; else na npm-lint "no lint script"; fi
     if npm_has_script typecheck; then run npm-typecheck npm run -s typecheck; fi
-    if npm_has_script test; then run npm-test npm test --silent; else skip npm-test "no test script"; fi
+    if npm_has_script test; then run npm-test npm test --silent; else na npm-test "no test script"; fi
     if [ "$QUICK" = 0 ]; then run npm-audit npm audit --audit-level=high --omit=dev; fi
   fi
   if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
@@ -64,15 +70,28 @@ if has gitleaks; then run secrets gitleaks detect --no-banner --redact; else ski
 if [ "$QUICK" = 0 ]; then
   if has trivy; then run trivy trivy fs -q --severity HIGH,CRITICAL --exit-code 1 .; else skip trivy "trivy not installed"; fi
 fi
-if [ -f .gr/ds.conf ]; then run ds-lint scripts/gr/ds-lint.sh; else skip ds-lint "no .gr/ds.conf"; fi
+if [ -f .gr/ds.conf ]; then run ds-lint scripts/gr/ds-lint.sh; else na ds-lint "no .gr/ds.conf"; fi
 run brain-lint scripts/gr/brain-lint.sh
+
+for req in ${GR_REQUIRE:-}; do
+  # ${a[@]+...} keeps empty arrays safe under set -u on bash 3.2 (macOS).
+  for step in ${SKIPPED[@]+"${SKIPPED[@]}"} ${NOTRUN[@]+"${NOTRUN[@]}"}; do
+    if [ "$step" = "$req" ]; then SUMMARY+=("FAIL  $req  (required by GR_REQUIRE but did not run)"); FAIL=1; fi
+  done
+done
 
 printf '%s\n' "${SUMMARY[@]}"
 if [ "$FAIL" = 1 ]; then echo "RESULT: FAIL"; exit 1; fi
-if [ "$PROJECT_RAN" = 0 ]; then
-  echo "RESULT: PASS (partial) - no project test or lint step ran; define them in .gr/checks.sh"
-  [ "${GR_STRICT:-0}" = 1 ] && exit 1
-  exit 0
+detail=""
+[ "$PROJECT_RAN" = 0 ] && detail="partial"
+if [ "${#SKIPPED[@]}" -gt 0 ]; then
+  list="$(IFS=,; echo "${SKIPPED[*]}")"
+  detail="${detail:+$detail; }${#SKIPPED[@]} skipped: ${list//,/, }"
 fi
-echo "RESULT: PASS"
+if [ -z "$detail" ]; then echo "RESULT: PASS"; exit 0; fi
+echo "RESULT: PASS ($detail)"
+if [ "$PROJECT_RAN" = 0 ]; then
+  echo "No project test or lint step ran; define them in .gr/checks.sh"
+  [ "${GR_STRICT:-0}" = 1 ] && exit 1
+fi
 exit 0

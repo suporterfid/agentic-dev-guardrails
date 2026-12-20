@@ -52,4 +52,8 @@ jobs:
         # Runs only when the project defines .gr/checks.sh (install + lint + tests).
         # Add your toolchain setup step (setup-node, setup-python, setup-php) above this one.
         if: hashFiles('.gr/checks.sh') != ''
+        env:
+          # Steps your policy requires (space-separated step names, e.g. "shellcheck unit"):
+          # set the repository variable GR_REQUIRE; a required step that is skipped or N/A fails the job.
+          GR_REQUIRE: ${{ vars.GR_REQUIRE }}
         run: scripts/gr/check.sh --quick

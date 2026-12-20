@@ -12,7 +12,7 @@
 #   opencode.json, .github/pull_request_template.md, docs/design/design-system.md
 # Also installs .gr/LICENSE, .gr/NOTICE and .gr/THIRD_PARTY_NOTICES.md (Apache-2.0 attribution).
 # Safety: refuses a git target with uncommitted changes (so `git restore`/`git stash` can undo a sync);
-#   --dry-run lists what would change and writes nothing.
+#   --dry-run lists what would change and writes nothing (it does not even create a missing target).
 # Flags (env): GR_NO_CLAUDE_MIRROR=1 skips .claude/skills links; GR_ALLOW_DIRTY=1 skips the clean-tree check.
 set -euo pipefail
 
@@ -43,8 +43,14 @@ else
   fi
   SRC="$TMP/src"
 fi
-mkdir -p "$TARGET_ARG"
-TARGET="$(cd "$TARGET_ARG" && pwd)"
+if [ "$DRY" = 1 ] && [ ! -d "$TARGET_ARG" ]; then
+  # Preview must not touch the disk: resolve the path without creating it.
+  case "$TARGET_ARG" in /*) TARGET="$TARGET_ARG" ;; *) TARGET="$PWD/$TARGET_ARG" ;; esac
+  echo "dry-run: target $TARGET does not exist; it would be created"
+else
+  mkdir -p "$TARGET_ARG"
+  TARGET="$(cd "$TARGET_ARG" && pwd)"
+fi
 [ "$SRC" != "$TARGET" ] || { echo "source and target are the same directory"; exit 1; }
 [ -f "$SRC/AGENTS.md" ] && [ -d "$SRC/.agents/skills" ] || { echo "not an agentic-dev-guardrails source: $SRC"; exit 1; }
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
