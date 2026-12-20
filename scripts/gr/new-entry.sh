@@ -21,6 +21,7 @@ case "$type" in
   *) echo "invalid type: $type"; exit 2 ;;
 esac
 [[ "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "slug must be lowercase letters, digits and dashes"; exit 2; }
+case "$summary" in *$'\n'*|*$'\r'*) echo "summary must be one line"; exit 2 ;; esac
 [ "${#summary}" -le 120 ] || { echo "summary must be <=120 characters"; exit 2; }
 
 day="$(date +%Y-%m-%d)"

@@ -25,7 +25,7 @@ Read (start of task)
 Write (end of task, same PR)
 1. New entry: `scripts/gr/new-entry.sh <type> <slug> "<one-line summary>"`, then fill Context / Outcome / Next (≤40 lines).
    Types: goal task bug decision milestone delivery request lesson.
-2. Update affected entries' `status` and INDEX.md "Current state" / "Active entries".
+2. Update affected entries' `status` (active · done · delegated · deferred · dropped · superseded) and INDEX.md "Current state" / "Active entries".
 3. Log: `scripts/gr/log-session.sh "<what changed>" "<state + next step>"`.
 4. Run `scripts/gr/brain-lint.sh`.
 
