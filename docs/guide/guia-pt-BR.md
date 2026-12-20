@@ -18,8 +18,8 @@ O nível define quanto cuidado a tarefa exige. Na dúvida entre dois níveis, es
 | Nível | Exemplos | O que é obrigatório |
 | --- | --- | --- |
 | Trivial | Corrigir texto, ajustar estilo, renomear variável, atualizar documentação | Build e testes passando, registro curto no cérebro do projeto |
-| Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão de outra pessoa |
-| Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior antes de começar e antes do merge, opções de solução comparadas, triagem de dados pessoais |
+| Padrão | Nova tela ou endpoint, correção de bug, nova regra de negócio | Tudo do trivial + spec curta, testes novos, checklist de segurança, revisão consultiva de uma IA em sessão nova e aceite de outra pessoa |
+| Crítica | Login e permissões, pagamentos, dados pessoais, mudança de banco de dados, nova dependência, infraestrutura, deploy em produção, mudança no design system, mudança nos próprios guardrails (AGENTS.md, skills, permissões, scripts, CI, instruções de instalação) | Tudo do padrão + aprovação de um sênior que não seja o autor antes de começar e antes do merge (sem essa pessoa, a tarefa fica pendente: trabalhe em branch, não chame de aprovada), opções de solução comparadas, triagem de dados pessoais |
 
 A tarefa muda de nível no meio do caminho? Pare, reclassifique e siga as regras do novo nível.
 
@@ -93,9 +93,9 @@ O agente é um assistente rápido que não conhece o negócio e erra com confian
 
 1. Leia o diff inteiro, arquivo por arquivo. Não aprove pelo resumo do agente.
 2. Confira se ele mexeu só no que foi pedido. Mudança fora do escopo volta.
-3. Rode os testes você mesmo e veja o resultado, não só a afirmação de que passaram.
+3. Rode os testes você mesmo e veja o resultado, não só a afirmação de que passaram. No `scripts/gr/check.sh`, `PASS` quer dizer “passou o que foi executado”: leia as linhas `SKIP` (ferramenta não instalada) e `N/A` (não configurado) antes de confiar no resultado.
 4. Procure sinais de alerta: testes apagados ou com `skip`, `catch` vazio, valores fixos no código, dependência nova, permissão ampliada.
-5. Para tarefas padrão e críticas, peça uma segunda revisão a um agente em sessão nova, que não viu a implementação.
+5. Para tarefas padrão e críticas, peça uma segunda revisão a um agente em sessão nova, que não viu a implementação. Essa revisão é consultiva: aponta problemas, mas não aprova. Quem aceita a mudança é uma pessoa que não é o autor.
 
 **Limites de permissão do agente**
 

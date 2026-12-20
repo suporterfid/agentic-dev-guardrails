@@ -20,5 +20,7 @@ check "security items S1-S9 consistent" '[ "$(grep -c "^- S[1-9] " .agents/skill
 check "every S item mapped to OWASP" 'for i in 1 2 3 4 5 6 7 8 9; do grep -q "S$i A" .agents/skills/gr-security/references/frameworks.md || exit 1; done'
 check "managed block markers intact" 'grep -q "<!-- gr:begin" AGENTS.md && grep -q "<!-- gr:end -->" AGENTS.md'
 check "CODEOWNERS covers install docs and guide" 'for p in README.md /docs/guide/ /.github/; do grep -qE "^${p//./\\.} " .github/CODEOWNERS || exit 1; done'
+check "gr-review verdict is advisory, never approve" 'grep -q "^End with one line: .Verdict: no blocking findings | changes required" .agents/skills/gr-review/SKILL.md && ! grep -qi "verdict: approve" .agents/skills/gr-review/SKILL.md'
+check "L3 without independent reviewer stays pending" 'grep -q "L3 pending independent review" .agents/skills/gr-finish/SKILL.md && grep -q "L3 pending independent review" .github/pull_request_template.md'
 [ "$FAIL" = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"
 exit "$FAIL"
