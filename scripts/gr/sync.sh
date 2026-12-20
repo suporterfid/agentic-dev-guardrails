@@ -100,7 +100,10 @@ fi
 
 # 5. Housekeeping
 touch "$TARGET/.gitignore"
-grep -qxF '.gr/logs/' "$TARGET/.gitignore" || { echo '.gr/logs/' >> "$TARGET/.gitignore"; log updated .gitignore; }
+# Keep logs and common secret files out of git (a secret found by CI after push has already leaked).
+for pat in '.gr/logs/' '.env' '.env.*' '!.env.example' '*.pem' '*.key' 'secrets/'; do
+  grep -qxF -- "$pat" "$TARGET/.gitignore" || { echo "$pat" >> "$TARGET/.gitignore"; log updated ".gitignore ($pat)"; }
+done
 mkdir -p "$TARGET/.gr"
 echo "$VERSION" > "$TARGET/.gr/VERSION"
 chmod +x "$TARGET"/scripts/gr/*.sh

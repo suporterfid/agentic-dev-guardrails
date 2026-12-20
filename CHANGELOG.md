@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- brain-lint prints only file:line for possible secrets/CPF (no longer echoes the matched text into CI logs).
+- sync.sh adds `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key` and `secrets/` to the target .gitignore.
+
 ## 1.2.0 — 2026-12-20
 - Renamed to agentic-dev-guardrails; published at github.com/suporterfid/agentic-dev-guardrails.
 - README: positioning, what the project is not, compatibility status, enforcement map per rule, roadmap.
