@@ -24,6 +24,7 @@ Option A. Also:
 - A source-only workflow runs the tests on `windows-latest`.
 
 ## Consequences
-- The target's `.gitattributes` gains nine lines. Projects installed before 1.3.0 get copies on the next sync.
+- The target's `.gitattributes` gains nine lines. Projects installed before 1.3.0 get copies when
+  they update with the 1.3.0 script (their old sync.sh does not have the new steps).
 - Teams that want the PowerShell tool must remove the rule and write their own; that is an L3 change.
 - The `windows` check is not required by branch protection until the owner adds it.

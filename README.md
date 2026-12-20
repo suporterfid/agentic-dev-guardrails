@@ -8,6 +8,25 @@ A lean, secure baseline for teams that build software with coding agents (Claude
 
 > **pt-BR:** Um baseline enxuto e seguro para desenvolver software com agentes de IA, para quem está começando, para quem já tem experiência e para quem mantém vários projetos. As instruções para os agentes estão em inglês (para economizar tokens e funcionar em qualquer ferramenta); o guia para pessoas está em português: [docs/guide/guia-pt-BR.md](docs/guide/guia-pt-BR.md).
 
+## TL;DR
+
+Rules, skills and checks you copy into a repo so coding agents plan first, show real test output, and stay away from secrets, production and `main`.
+
+Install, from the root of your project, on a clean branch (Windows: in **Git Bash**):
+
+```bash
+git clone --depth 1 --branch v1.3.0 https://github.com/suporterfid/agentic-dev-guardrails.git /tmp/adg
+bash /tmp/adg/scripts/gr/sync.sh --dry-run /tmp/adg .
+bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .
+bash scripts/gr/check.sh
+```
+
+1. **Before you commit:** review the new files with `git status --short`. Fill in your stack and commands in `AGENTS.md`, and your real tests in `.gr/checks.sh` (until then the result says `partial`). On Windows, also run `git add --chmod=+x scripts/gr/*.sh`.
+2. **Every day:** ask your agent as usual. It states a risk level (L1 trivial, L2 standard, L3 critical), shows a plan from L2 up, and ends with the output of `check.sh`.
+3. **Yours to do:** read the diff, approve and merge. Protect `main` on GitHub, or a red check blocks nothing.
+
+Never used an agent? Start with [Path A](#path-a--guided-first-time-with-coding-agents). Already have the kit? See [Update](#update).
+
 ## What it is — and what it is not
 
 It is a baseline that composes with the open standards ([AGENTS.md](https://agents.md) and [Agent Skills](https://agentskills.io)) and adds:
@@ -57,6 +76,7 @@ Create a practice repo, save the installed kit as a first commit you can compare
 <!-- practice:begin -->
 ```bash
 git init -b main practice && cd practice
+git config user.name "Practice" && git config user.email "practice@example.invalid"
 bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .
 git add -A && git add --chmod=+x scripts/gr/*.sh
 git commit -m "chore: install guardrails"
@@ -94,7 +114,7 @@ If the agent asks for a password, token, API key or a `.env` file: stop. Do not 
 
 1. Start from a clean branch (`git switch -c chore/guardrails`); the sync refuses a dirty tree.
 2. Pick a release tag and check it exists: `git ls-remote --exit-code --tags https://github.com/suporterfid/agentic-dev-guardrails.git refs/tags/v1.3.0` (prints the tag; ends with an error when there is none).
-3. Preview: `scripts/gr/sync.sh --dry-run <source> .` (writes nothing, not even a missing target folder).
+3. Download it and preview: `bash /tmp/adg/scripts/gr/sync.sh --dry-run /tmp/adg .`, after the `git clone` in [Install commands](#install-commands) (writes nothing, not even a missing target folder).
 4. Install, then review everything before the commit: `git status --short` lists new files (`??`), which plain `git diff` does not show. Stage on purpose (`git add -A`, on Windows also `git add --chmod=+x scripts/gr/*.sh`) and read `git diff --staged`. Managed vs. preserved files: see [Update](#update).
 5. Create `.gr/checks.sh` with your real build, lint and test commands (from `.gr/checks.example.sh`). Without it a green CI says nothing about your application.
 6. Open a PR and let CI run. Set the repository variable `GR_REQUIRE` to the checks your policy makes mandatory (e.g. `shellcheck unit`; needs `.gr/checks.sh`): a required step that did not run (skipped, N/A, left out of CI's `--quick`, or misspelled) fails the job.
@@ -133,10 +153,15 @@ Then:
 ## Update
 
 ```bash
-scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.3.0 .
+git ls-remote --exit-code --tags https://github.com/suporterfid/agentic-dev-guardrails.git refs/tags/v1.3.0
+git clone --depth 1 --branch v1.3.0 https://github.com/suporterfid/agentic-dev-guardrails.git /tmp/adg
+bash /tmp/adg/scripts/gr/sync.sh --dry-run /tmp/adg .
+bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .
 ```
 
-Preview first with `scripts/gr/sync.sh --dry-run <source> .`; a real sync refuses to run on a git tree with uncommitted changes (so you can undo it with `git restore`/`git stash`; override with `GR_ALLOW_DIRTY=1`).
+Use a new folder if `/tmp/adg` already exists. Run the script from the **new** kit, as above: the old `scripts/gr/sync.sh` in your project would copy the new files but skip the new steps (no `.gitattributes`, old skill links kept), and the one from v1.2.0 has no `--dry-run`.
+
+The dry run writes nothing; a real sync refuses to run on a git tree with uncommitted changes (so you can undo it with `git restore`/`git stash`; override with `GR_ALLOW_DIRTY=1`).
 
 `sync.sh` replaces only managed files: the block between `gr:begin` and `gr:end` in `AGENTS.md`, the `gr-*` skills, `scripts/gr/`, the CI workflow, brain templates and example configs. Project files (`CLAUDE.md`, `TASKS.md`, `brain/` content, settings, PR template, design system) are created once and never overwritten, so new versions of them do not reach you: compare by hand after updating, above all the review boxes in `.github/pull_request_template.md` and the rules in `.claude/settings.json` and `opencode.json` (1.3.0 changed all three). It also installs `.gr/LICENSE`, `.gr/NOTICE` and `.gr/THIRD_PARTY_NOTICES.md` for Apache-2.0 attribution. It records the version in `.gr/VERSION` and a checksum baseline in `.gr/manifest.sha256`; `drift-check.sh` fails CI when managed files are edited locally.
 

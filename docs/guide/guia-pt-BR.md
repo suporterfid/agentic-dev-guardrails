@@ -39,6 +39,7 @@ Crie o repositório de treino, guarde a instalação como primeiro commit (é a 
 <!-- practice:begin -->
 ```bash
 git init -b main practice && cd practice
+git config user.name "Practice" && git config user.email "practice@example.invalid"
 bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .
 git add -A && git add --chmod=+x scripts/gr/*.sh
 git commit -m "chore: install guardrails"
@@ -371,7 +372,7 @@ Este guia é para pessoas. Os agentes leem uma versão curta, em inglês, mantid
 | `.claude/settings.json`, `opencode.json` | Permissões do agente e carregamento do cérebro no início da sessão |
 | `.github/` | Template de PR com os checklists por nível e CI com as verificações |
 
-**Ao atualizar o kit**, rode o `sync.sh` da nova versão e confira à mão os arquivos que ele nunca sobrescreve: as caixas de revisão do `.github/pull_request_template.md` e as regras do `.claude/settings.json` e do `opencode.json`. No Windows, inclua os scripts com `git add --chmod=+x scripts/gr/*.sh`.
+**Ao atualizar o kit**, baixe a nova versão e rode o `sync.sh` **dela**, não o antigo que está no projeto (`bash /tmp/adg/scripts/gr/sync.sh /tmp/adg .`), e confira à mão os arquivos que ele nunca sobrescreve: as caixas de revisão do `.github/pull_request_template.md` e as regras do `.claude/settings.json` e do `opencode.json`. No Windows, inclua os scripts com `git add --chmod=+x scripts/gr/*.sh`.
 
 Para mudar uma regra, altere o repositório agentic-dev-guardrails, publique uma nova versão e rode o `sync.sh` nos projetos. Não edite o bloco entre `gr:begin` e `gr:end` direto no projeto.
 

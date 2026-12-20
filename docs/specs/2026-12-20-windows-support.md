@@ -19,6 +19,8 @@ A developer on native Windows (Git Bash) installs, checks and updates the kit, a
 - [x] AC6 `GR_STRICT=1` with no project step prints `RESULT: FAIL` and the reason, and exits 1 (check.test.sh)
 - [x] AC7 The practice block in README and guide runs as written; both show the same commands (quickstart.test.sh)
 - [x] AC8 The documented tag check fails when the tag is missing (quickstart.test.sh)
+- [x] AC10 Sync never changes or baselines a project's own files, even when named `gr-*` (windows.test.sh)
+- [x] AC11 Third audit, docs and CI: opening per audience, new files visible in review, hand-migrated files listed, CI warning without `.gr/checks.sh`, release checklist (workflow.test.sh for the warning; the rest by reading)
 - [ ] AC9 External-context recipe shown in two agents — partial: Claude Code only; Codex had no usable model on the test machine
 
 ## UX: n/a
