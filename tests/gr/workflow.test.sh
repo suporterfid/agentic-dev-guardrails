@@ -14,5 +14,7 @@ check "trivy image pinned by digest" 'grep -qE "aquasec/trivy:[0-9.]+@sha256:[0-
 check "source mounted read-only" 'grep -q "/src:ro" "$WF"'
 check "job has a timeout" 'grep -q "timeout-minutes:" "$WF"'
 check "no pull_request_target" '! grep -q "pull_request_target" "$WF"'
+check "GR_REQUIRE comes from a repo variable via env" 'grep -q "GR_REQUIRE: \${{ vars.GR_REQUIRE }}" "$WF"'
+check "GR_REQUIRE without .gr/checks.sh fails the job" 'grep -q "vars.GR_REQUIRE != .* hashFiles(.\.gr/checks\.sh.) == " "$WF"'
 [ "$FAIL" = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"
 exit "$FAIL"

@@ -3,7 +3,7 @@
 # Usage:
 #   scripts/gr/sync.sh [--dry-run] <source> [target-dir]
 #   <source> = local path to an agentic-dev-guardrails checkout, or git URL with optional #tag
-#   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.2.0 .
+#   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.3.0 .
 # Managed files (always replaced): AGENTS.md block between gr:begin/gr:end, .agents/skills/gr-*,
 #   scripts/gr/, brain/_templates/, .github/workflows/guardrails.yml, .gr/*.example*
 # Drift baseline (.gr/manifest.sha256) also covers .claude/settings.json and opencode.json:
@@ -12,7 +12,7 @@
 #   opencode.json, .github/pull_request_template.md, docs/design/design-system.md
 # Also installs .gr/LICENSE, .gr/NOTICE and .gr/THIRD_PARTY_NOTICES.md (Apache-2.0 attribution).
 # Safety: refuses a git target with uncommitted changes (so `git restore`/`git stash` can undo a sync);
-#   --dry-run lists what would change and writes nothing.
+#   --dry-run lists what would change and writes nothing (it does not even create a missing target).
 # Flags (env): GR_NO_CLAUDE_MIRROR=1 skips .claude/skills links; GR_ALLOW_DIRTY=1 skips the clean-tree check.
 set -euo pipefail
 
@@ -43,8 +43,15 @@ else
   fi
   SRC="$TMP/src"
 fi
-mkdir -p "$TARGET_ARG"
-TARGET="$(cd "$TARGET_ARG" && pwd)"
+if [ -e "$TARGET_ARG" ] && [ ! -d "$TARGET_ARG" ]; then echo "target exists but is not a directory: $TARGET_ARG"; exit 1; fi
+if [ "$DRY" = 1 ] && [ ! -e "$TARGET_ARG" ]; then
+  # Preview must not touch the disk: resolve the path without creating it.
+  case "$TARGET_ARG" in /*) TARGET="$TARGET_ARG" ;; *) TARGET="$PWD/$TARGET_ARG" ;; esac
+  echo "dry-run: target $TARGET does not exist; it would be created"
+else
+  mkdir -p "$TARGET_ARG"
+  TARGET="$(cd "$TARGET_ARG" && pwd)"
+fi
 [ "$SRC" != "$TARGET" ] || { echo "source and target are the same directory"; exit 1; }
 [ -f "$SRC/AGENTS.md" ] && [ -d "$SRC/.agents/skills" ] || { echo "not an agentic-dev-guardrails source: $SRC"; exit 1; }
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"

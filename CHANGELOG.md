@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+
+## 1.3.0 — 2026-12-20
+Second audit (base 1e22121):
+- sync.sh `--dry-run` no longer creates a missing target folder (tests for missing absolute and relative targets).
+- check.sh: RESULT names skipped steps (`RESULT: PASS (2 skipped: secrets, trivy)`); new `N/A` state for steps not configured (ds-lint without `.gr/ds.conf`, missing npm scripts); `GR_REQUIRE="<steps>"` fails the run unless each named step ran (skipped, N/A, left out by `--quick` or misspelled all fail). CI passes the repository variable `GR_REQUIRE` and fails when it is set without `.gr/checks.sh`. **Scripts that match `RESULT: PASS` exactly may need `RESULT: PASS*`.**
+- AI review is advisory: `gr-review` ends with `Verdict: no blocking findings | changes required`; R1 says agents never approve, merge, grant exceptions or change protection; L3 with no independent reviewer stays "pending independent review" (gr-finish, PR template, PT-BR guide). Seeded PR templates are not overwritten: copy the new lines by hand.
+- README: two install paths (guided / existing project), tested-platform matrix, "Who watches the watcher?" (what the checks do not prove, install checklist), optional read-only external context; install pins v1.3.0.
+- CODEOWNERS (source repo) covers README, CONTRIBUTING, SECURITY, docs/guide and docs/adr. brain-required documents that the `no-brain` label is a maintainer's exception (policy, not enforced).
+- ADR 0002 records these choices and defers the trusted gate and the canonical external brain.
+
+## 1.2.x fixes (first audit, released in 1.3.0)
 - PT-BR guide: golden rules show the matching agent rule (R1–R10) and add rule 13 (R8); skills list includes gr-ux; permission table matches the shipped configs; main protection = PR + green CI (plus approval when the team has more than one person); two new security questions. gr-security adds S8 (insecure design, A06) and S9 (integrity, A08); OWASP mapping per item.
 - ds-lint counts each hard-coded value (not lines), also flags named colors, rem/em font sizes, JS `fontSize`, px/rem spacing; `TOKEN_PATHS` now matches the file path only. **May raise the count in existing projects.** token-budget counts each skill once across `.agents/skills` and `.claude/skills` (`GR_SKILLS_TWICE=1` for tools that load both) and uses characters, not bytes.
 - Portability: sync/drift-check fall back to `shasum -a 256` when GNU `sha256sum` is missing (macOS); the manifest is built NUL-safe, so file names with spaces work.

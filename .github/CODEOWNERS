@@ -12,3 +12,9 @@ opencode.json        @suporterfid
 /tests/gr/            @suporterfid
 /templates/            @suporterfid
 VERSION              @suporterfid
+# Install docs and the people guide are guardrail changes too (AGENTS.md: L3 "install docs").
+README.md            @suporterfid
+CONTRIBUTING.md      @suporterfid
+SECURITY.md          @suporterfid
+/docs/guide/         @suporterfid
+/docs/adr/           @suporterfid

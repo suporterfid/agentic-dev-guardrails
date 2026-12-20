@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034  # variables are read inside eval in check()
-# sync.sh safety: dry-run, clean-tree check, argument validation, license files (audit item 8, 15).
+# sync.sh safety: dry-run (incl. missing target, audit 2 P2-b), clean-tree check, argument validation, license files (audit item 8, 15).
 set -uo pipefail
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -17,6 +17,14 @@ out="$("$S" --dry-run "$REPO" .)"; rc=$?
 check "dry-run exits 0 and says so" '[ $rc = 0 ] && grep -q "dry-run: no files changed" <<< "$out"'
 check "dry-run lists managed files" 'grep -q "would create *scripts/gr" <<< "$out"'
 check "dry-run writes nothing" '[ -z "$(git status --porcelain)" ]'
+out="$("$S" --dry-run "$REPO" "$W/missing/deep")"; rc=$?
+check "dry-run with missing target creates no folder" '[ $rc = 0 ] && [ ! -e "$W/missing" ] && grep -q "would be created" <<< "$out"'
+check "dry-run with missing target lists files to create" 'grep -q "would create *scripts/gr" <<< "$out"'
+(cd "$W" && "$S" --dry-run "$REPO" relmissing >/dev/null); rc=$?
+check "dry-run with missing relative target creates no folder" '[ $rc = 0 ] && [ ! -e "$W/relmissing" ]'
+echo x > "$W/afile"
+"$S" --dry-run "$REPO" "$W/afile" >/dev/null 2>&1; rc=$?
+check "target that is a file is refused (dry-run too)" '[ $rc = 1 ]'
 
 mkdir -p other && echo x > other/f
 mkdir -p sub && "$S" "$REPO" sub >/dev/null 2>&1; rc=$?

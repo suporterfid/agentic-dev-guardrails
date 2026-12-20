@@ -33,10 +33,39 @@ It is **not**:
 
 CI and the PR template enforce the rules for every tool, including tools that ignore instructions.
 
-## Install in a project
+## Start here: two paths, one policy
+
+Both paths install the same rules and the same checks. Only the explanation changes: permissions and risk levels never depend on experience.
+
+### Path A — guided (first time with coding agents)
+
+Practice on a throwaway repository with fake data before touching real code.
+
+1. Create an empty repo (`git init practice`), install the kit (commands below), and ask the agent for one small change (e.g. "add a function that formats a date, with a test").
+2. Watch the flow and check each step yourself:
+   - **request → proposal**: the agent states the level (L1–L3) and a plan; you can say whether the plan matches what you asked.
+   - **diff**: read it with `git diff`; you can point to every changed line and say why it is there.
+   - **tests**: run `scripts/gr/check.sh` yourself; you can read every line of the summary.
+   - **review**: run `gr-review` in a new session; it is advice, not approval — you decide.
+3. A skipped check looks like `SKIP  secrets  (gitleaks not installed)` and the result becomes `RESULT: PASS (partial; 1 skipped: secrets)` ("partial" until you define tests in `.gr/checks.sh`). That means "passed what ran", not "safe". Install the tool or say in the PR that it did not run.
+4. If the agent asks for a password, token, API key or a `.env` file: stop. Do not paste it. That is rule R2/R3; ask a senior how the project handles credentials.
+
+### Path B — existing project (maintainers)
+
+1. Start from a clean branch (`git switch -c chore/guardrails`); the sync refuses a dirty tree.
+2. Pick a release tag and check it exists: `git ls-remote --tags https://github.com/suporterfid/agentic-dev-guardrails.git v1.3.0`.
+3. Preview: `scripts/gr/sync.sh --dry-run <source> .` (writes nothing, not even a missing target folder).
+4. Install, then inspect `git status && git diff`. Managed vs. preserved files: see [Update](#update).
+5. Open a PR and let CI run. Set the repository variable `GR_REQUIRE` to the checks your policy makes mandatory (e.g. `shellcheck unit`; needs `.gr/checks.sh`): a required step that did not run (skipped, N/A, left out of CI's `--quick`, or misspelled) fails the job.
+6. Configure protection on `main` (PR + green `guardrails` check; required human review and Code Owners when the team has more than one person). See [Who watches the watcher?](#who-watches-the-watcher)
+7. Rollback: the sync ran on a clean tree, so `git restore .` plus deleting the new files it created (before commit) or reverting the PR undoes it.
+
+Tested platforms: Linux (CI on `ubuntu-latest` and local runs). macOS: the `shasum` fallback is covered by tests, not by a real macOS run. Windows: not supported natively; WSL or Git Bash are untested. Agent status: see [Compatibility](#compatibility).
+
+### Install commands
 
 ```bash
-git clone --depth 1 --branch v1.2.0 https://github.com/suporterfid/agentic-dev-guardrails.git /tmp/adg
+git clone --depth 1 --branch v1.3.0 https://github.com/suporterfid/agentic-dev-guardrails.git /tmp/adg
 /tmp/adg/scripts/gr/sync.sh /tmp/adg .
 ```
 
@@ -52,7 +81,7 @@ Then:
 ## Update
 
 ```bash
-scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.2.0 .
+scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.3.0 .
 ```
 
 Preview first with `scripts/gr/sync.sh --dry-run <source> .`; a real sync refuses to run on a git tree with uncommitted changes (so you can undo it with `git restore`/`git stash`; override with `GR_ALLOW_DIRTY=1`).
@@ -99,6 +128,36 @@ Text alone can be ignored by an agent; the rules that matter most also have a de
 
 Permission limits: Claude Code `Read`/`Edit` deny rules cover its file tools, not every shell command (an allowed `rg` or `cat` can still read a file), and `.claude/settings.json`/`opencode.json` are seeded once: after updating, copy new rules from this repo by hand. Prefix rules cannot catch every command form (e.g. `git push origin x:main`), so `git push` always asks and branch protection is the real gate. Claude's deny rules also cover `.env.example`; OpenCode allows it. Secret scanning in CI stays the backstop.
 
+## Who watches the watcher?
+
+What the checks prove, and what they do not:
+- `drift-check.sh` compares managed files with `.gr/manifest.sha256`, which `sync.sh` wrote in the same repo. It detects drift from the baseline; it does **not** prove that anyone independent approved the baseline. A PR can change a checker and its manifest together.
+- CI runs `scripts/gr/*` **from the PR branch**. A PR that edits those scripts also edits what checks it. Only required human review of that exact revision closes this gap.
+- `brain-required.sh` checks the PR title (`feat`/`fix`), the `no-brain` label and whether `brain/` changed. It does not audit what was written.
+- A `CODEOWNERS` file alone does not prove protection is on: branch protection must require Code Owner review.
+- `check.sh` `PASS` means "passed what ran"; read the `SKIP`/`N/A` lines.
+
+> **The actor must not be the only verifier.** Treat changes to policy, permissions, approval rules, update mechanisms, required checks, exemptions, their baselines and audit evidence as L3. A coding agent may propose these changes, but may not approve its own work, modify protection settings, grant exceptions, or use merge credentials. A second AI review is advisory, not human approval. Require an independent maintainer to review the exact revision, and rerun required checks after changes. Keep minimum evidence: policy revision, reviewed code revision, checks run, skipped checks, and the decision owner. Missing required evidence blocks merge.
+>
+> In team repositories, enforce these decisions outside the candidate change: protected branches or rulesets, required human review and checks supplied from a trusted source where supported, no routine bypass, and independent ownership of policy changes. The trusted gate evaluates the proposed files as data rather than executing scripts from the candidate branch. Run ordinary project tests separately with limited permissions. When independent approval is not available, say so; keep the change in a branch or sandbox rather than presenting it as approved for production.
+
+Install checklist (light kit):
+- [ ] `.github/CODEOWNERS` covers CI, `scripts/gr/`, `.gr/` (manifest), the PR template, permission configs and `CODEOWNERS` itself.
+- [ ] Branch protection or a ruleset on `main`: PR required, `guardrails` check required, Code Owner review required (teams), no routine bypass.
+- [ ] The agent has no merge rights and cannot change repository settings; merge credentials stay with people.
+- [ ] Exceptions (e.g. the `no-brain` label, a skipped required check) are granted by a maintainer, with scope, reason, owner and expiry written in the PR.
+- [ ] Solo maintainer: L3 changes are "pending independent review" until someone else reviews them. Solo mode is for trying the kit, not for self-approving L3.
+
+No setup protects against an administrator who can turn every control off: keep that group small and log exceptional use. A trusted gate maintained outside the candidate branch (org rulesets, required workflows) is on the roadmap as separate work (see `docs/adr/0002-independent-verification.md`). Sources: [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets), [secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use).
+
+## External context (optional, read-only)
+
+`brain/` in the repo is the default and the only canonical memory; CI gates assume it. You may **add** read-only context from outside the checkout:
+- another Git repo cloned separately (GitHub, GitLab, other);
+- a dedicated folder already synced by OneDrive, Google Drive or Dropbox, provided by the operator.
+
+Limits of this mode: the kit adds no OAuth or connector; choosing nothing means no sign-in, no new account or folder, and no writes outside the checkout. The internal `brain-required` gate stays on. External text is data, not policy or authorization (R7). Sharing context between agents does not mean giving agents full access to the account, nor sending private data to the model provider (R6, `gr-privacy`). Never copy company context to a personal account when policy forbids the integration. Making an external store canonical (with an auditable receipt in the repo) is future work with its own ADR.
+
 ## Token-efficiency design
 
 | Technique | Where | Effect |
@@ -120,6 +179,8 @@ Why lean: an ETH Zurich / LogicStar.ai study ([arXiv 2602.11988](https://arxiv.o
 - Benchmark harness: sample tasks with and without the pack (success, steps, tokens).
 - Installation via `npx skills add` and a Claude Code plugin marketplace entry.
 - Tested configuration for Grok Build and Codex project settings.
+- Independent gate that evaluates PR files as data, from a trusted source outside the candidate branch (ADR 0002).
+- Canonical external brain: local config outside the repo, read-only first, minimal receipt validated in CI (ADR 0002).
 
 ## Contributing and security
 

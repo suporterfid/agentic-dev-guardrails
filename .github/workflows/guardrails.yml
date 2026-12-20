@@ -48,8 +48,18 @@ jobs:
           docker run --rm -v "$PWD:/src:ro" -w /src "$TRIVY_IMAGE"
           fs --quiet --severity HIGH,CRITICAL --exit-code 1 .
 
+      - name: Required checks need .gr/checks.sh
+        if: vars.GR_REQUIRE != '' && hashFiles('.gr/checks.sh') == ''
+        run: |
+          echo "GR_REQUIRE is set but .gr/checks.sh is missing, so no project checks run. Copy .gr/checks.example.sh."
+          exit 1
+
       - name: Project checks
         # Runs only when the project defines .gr/checks.sh (install + lint + tests).
         # Add your toolchain setup step (setup-node, setup-python, setup-php) above this one.
         if: hashFiles('.gr/checks.sh') != ''
+        env:
+          # Steps your policy requires (space-separated step names, e.g. "shellcheck unit"):
+          # set the repository variable GR_REQUIRE; a required step that is skipped or N/A fails the job.
+          GR_REQUIRE: ${{ vars.GR_REQUIRE }}
         run: scripts/gr/check.sh --quick
