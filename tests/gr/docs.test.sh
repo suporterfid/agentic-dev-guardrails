@@ -29,7 +29,7 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
 check "solo acceptance is never approval" 'grep -qF "**No independent review happened; this is not approval.**" "$T" && grep -qF "no independent review\", never \"approved\"" "$F"'
 check "agent never ticks a person's box or switches the mode alone" 'grep -qF "switch \`Review mode\` unless the owner asks, or tick a box that says a person read, reviewed or accepted." AGENTS.md && grep -q "^- R1 .*never approve, merge, grant exceptions" AGENTS.md && grep -qF "only the owner ticks the box" "$F" && [ "$(grep -c "never the agent" "$T")" = 3 ]'
 check "mode comes from main and defaults to team" 'grep -qF "on \`main\` before this PR; missing → team" "$F" && grep -qF "only if \`Review mode: solo\`" .agents/skills/gr-review/SKILL.md'
-check "same customer limit in every document" 'for f in "$T" "$F" README.md docs/adr/0004-solo-mode.md; do flat "$f" | grep -qF "$L" || exit 1; done; grep -qF "não podem chegar a clientes reais antes da revisão de uma pessoa de fora, mesmo com o aceite" "$G"'
+check "same customer limit in every document" '(for f in "$T" "$F" README.md docs/adr/0004-solo-mode.md; do flat "$f" | grep -F "$L" >/dev/null || exit 1; done) && grep -qF "não podem chegar a clientes reais antes da revisão de uma pessoa de fora, mesmo com o aceite" "$G"'
 check "new projects start in team mode only" '[ "$(grep -c "^- Review mode:" templates/project/AGENTS-project.md)" = 1 ] && grep -q "^- Review mode: team " templates/project/AGENTS-project.md'
 [ "$FAIL" = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"
 exit "$FAIL"
