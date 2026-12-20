@@ -91,7 +91,13 @@ seed_project() {
     done
     if [ "$DRY" = 1 ]; then log "would create" brain/_templates; else mkdir -p "$TARGET/brain"; cp -R "$SRC/brain/_templates" "$TARGET/brain/_templates"; fi
   fi
-  seed_from templates/project/brain-INDEX.md brain/INDEX.md
+  if [ ! -e "$TARGET/brain/INDEX.md" ] && [ "$DRY" = 0 ]; then
+    mkdir -p "$TARGET/brain"
+    sed "s/^date: YYYY-MM-DD\$/date: $(date +%Y-%m-%d)/" "$SRC/templates/project/brain-INDEX.md" > "$TARGET/brain/INDEX.md"
+    log created brain/INDEX.md
+  else
+    seed_from templates/project/brain-INDEX.md brain/INDEX.md
+  fi
   for d in docs/adr docs/specs docs/privacy; do seed_dir "$d"; done
   for p in CLAUDE.md .claude/settings.json opencode.json .github/pull_request_template.md \
            docs/security/ai-tooling.md docs/design/design-system.md; do seed_path "$p"; done

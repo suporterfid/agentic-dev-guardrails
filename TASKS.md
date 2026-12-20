@@ -6,9 +6,8 @@ Every item starts with a verb and ends as done, delegated, deferred (with date) 
 <!-- capture everything here first -->
 
 ## Next (max 3 in progress)
-- [ ] Enable "Require review from Code Owners" and required CI on main (owner: suporterfid)
-- [ ] Harden permission configs: nested `.env`, `*.key`/`id_rsa` denies, `git push` variants to main, ask for npx/pnpm/yarn/uv/cargo/go get; OpenCode edit/read limits (audit item 5)
-- [ ] Validate brain frontmatter values and reject newlines in new-entry/log-session input (audit items 12, 13)
+- [ ] Protect main: PR required, `guardrails` check required, no force-push, no approvals (owner: suporterfid; chosen 2026-12-20)
+- [ ] Pick the next Someday item (all deferred to 2027-01-15)
 
 ## Waiting
 
@@ -20,4 +19,5 @@ Every item starts with a verb and ends as done, delegated, deferred (with date) 
 - [ ] Confirm private vulnerability reporting is enabled; set repo description/topics — deferred to 2027-01-15
 
 ## Done (last 10)
+- [x] 2026-12-20 Harden permission configs (audit item 5); validate brain values and reject multi-line input (items 12, 13)
 - [x] 2026-12-20 Audit steps 1–7 (tag, secret redaction, tests, partial PASS, CODEOWNERS, pinned CI, safer sync, dogfooding)

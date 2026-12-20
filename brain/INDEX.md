@@ -13,11 +13,11 @@ A lean, secure baseline (rules, skills, scripts, CI) for teams building software
 ## Current state
 - v1.2.0 tagged; install path works.
 - Audit 2026-12-20: steps 1–7 of its fix order done (tests, partial PASS, CODEOWNERS, pinned CI, safer sync, dogfooding).
-- Still open from the audit: see TASKS.md (permission hardening, brain-lint value checks, injection in new-entry/log-session, portability).
+- Audit items 5, 12, 13 done too. Still open: 11, 14, 16, 18 (TASKS.md Someday).
 
 ## This week's focus (max 3)
 - Close remaining audit items → TASKS.md
-- Enable "Require review from Code Owners" on main → .github/CODEOWNERS
+- Protect main (PR + green CI, no approvals) → TASKS.md
 
 ## Active milestones
 - 2026-12-20 v1.2.0 released → CHANGELOG.md
@@ -27,7 +27,7 @@ A lean, secure baseline (rules, skills, scripts, CI) for teams building software
 - Changes to guardrail files are L3 → AGENTS.md
 
 ## Open risks
-- CODEOWNERS is advisory until branch protection requires code-owner review — owner suporterfid
+- main is unprotected until the owner enables it; CODEOWNERS stays advisory (solo maintainer) — owner suporterfid
 
 ## Active entries
 - brain/lessons/2026-12-20-audit-2026-12.md — audit findings and what they taught
