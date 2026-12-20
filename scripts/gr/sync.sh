@@ -55,6 +55,8 @@ if [ "$DRY" = 0 ] && [ "${GR_ALLOW_DIRTY:-0}" != 1 ] && git -C "$TARGET" rev-par
   fi
 fi
 
+# sha256sum (GNU) or shasum -a 256 (macOS/BSD); same output format.
+if command -v sha256sum >/dev/null 2>&1; then SHA=(sha256sum); else SHA=(shasum -a 256); fi
 log() { printf '%-8s %s\n' "$1" "$2"; }
 
 replace_path() { # replace_path <rel-path>: copy file or dir from SRC over TARGET
@@ -175,15 +177,16 @@ chmod +x "$TARGET"/scripts/gr/*.sh
 (
   cd "$TARGET"
   {
-    find .agents/skills -path '*/gr-*' -type f
-    find scripts/gr brain/_templates -type f 2>/dev/null
-    printf '%s\n' .github/workflows/guardrails.yml .gr/checks.example.sh .gr/ds.example.conf .gr/CODEOWNERS.example
-    for f in .gr/LICENSE .gr/NOTICE .gr/THIRD_PARTY_NOTICES.md; do [ -f "$f" ] && echo "$f"; done
+    # NUL-separated so file names with spaces survive.
+    find .agents/skills -path '*/gr-*' -type f -print0
+    find scripts/gr brain/_templates -type f -print0 2>/dev/null
+    printf '%s\0' .github/workflows/guardrails.yml .gr/checks.example.sh .gr/ds.example.conf .gr/CODEOWNERS.example
+    for f in .gr/LICENSE .gr/NOTICE .gr/THIRD_PARTY_NOTICES.md; do [ -f "$f" ] && printf '%s\0' "$f"; done
     # Seeded permission configs: baseline is the project's current copy, so weakening them shows as drift.
-    for f in .claude/settings.json opencode.json; do [ -f "$f" ] && echo "$f"; done
-  } | sort | xargs sha256sum > .gr/manifest.sha256
+    for f in .claude/settings.json opencode.json; do [ -f "$f" ] && printf '%s\0' "$f"; done
+  } | LC_ALL=C sort -z | xargs -0 "${SHA[@]}" > .gr/manifest.sha256
   printf '%s  AGENTS.md#gr-block\n' \
-    "$(sed -n '/<!-- gr:begin/,/<!-- gr:end -->/p' AGENTS.md | sha256sum | awk '{print $1}')" >> .gr/manifest.sha256
+    "$(sed -n '/<!-- gr:begin/,/<!-- gr:end -->/p' AGENTS.md | "${SHA[@]}" | awk '{print $1}')" >> .gr/manifest.sha256
 )
 log updated ".gr/manifest.sha256 (drift baseline)"
 log version "$VERSION"
