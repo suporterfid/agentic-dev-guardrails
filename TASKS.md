@@ -11,6 +11,8 @@ Every item starts with a verb and ends as done, delegated, deferred (with date) 
 ## Waiting
 
 ## Someday
+- [ ] Design the trusted gate that reads PR files as data (ADR 0002) — deferred to 2027-02-15
+- [ ] Spec the canonical external brain with a minimal receipt (ADR 0002) — deferred to 2027-03-15
 - [ ] Confirm private vulnerability reporting is enabled; set repo description/topics — deferred to 2027-01-15
 
 ## Done (last 10)

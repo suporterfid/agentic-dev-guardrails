@@ -3,7 +3,7 @@
 # Usage:
 #   scripts/gr/sync.sh [--dry-run] <source> [target-dir]
 #   <source> = local path to an agentic-dev-guardrails checkout, or git URL with optional #tag
-#   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.2.0 .
+#   example: scripts/gr/sync.sh https://github.com/suporterfid/agentic-dev-guardrails.git#v1.3.0 .
 # Managed files (always replaced): AGENTS.md block between gr:begin/gr:end, .agents/skills/gr-*,
 #   scripts/gr/, brain/_templates/, .github/workflows/guardrails.yml, .gr/*.example*
 # Drift baseline (.gr/manifest.sha256) also covers .claude/settings.json and opencode.json:
