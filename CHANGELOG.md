@@ -3,8 +3,6 @@
 ## Unreleased
 - Script test suite in `tests/gr/` (plain bash, fake data): `tests/gr/run.sh`. Source repo now has `.gr/checks.sh` (syntax, shellcheck, tests), so CI runs them on every PR.
 - CONTRIBUTING: replaced the broken `bash -n scripts/gr/*.sh` with `scripts/gr/check.sh`.
-
-## Unreleased
 - brain-lint prints only file:line for possible secrets/CPF (no longer echoes the matched text into CI logs).
 - sync.sh adds `.env`, `.env.*` (except `.env.example`), `*.pem`, `*.key` and `secrets/` to the target .gitignore.
 - sync.sh no longer glues the first appended pattern to a .gitignore without a final newline.
