@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Permissions: Claude denies reading/editing `.env*` in any folder, `*.key`, SSH keys and more push-to-main/force forms, and asks before npx/pnpm/yarn/bun/uv/cargo/go/gem installs and edits to CI/permission files. OpenCode denies reading/editing secret files and asks before editing CI/permission files. Existing installs: copy the new rules by hand (seeded files are never overwritten).
 - Project seeds (TASKS.md, brain/INDEX.md, AGENTS project section, empty brain/docs folders) now come from `templates/project/`, so this repo's own brain, tasks and ADRs never reach target projects.
 - Dogfooding: this repo fills its brain/INDEX, AGENTS project section and TASKS, has a `.claude/skills` mirror, ADR 0001 and an audit lesson.
 - sync.sh: `--dry-run`, refuses a dirty git target (`GR_ALLOW_DIRTY=1` to override), rejects arguments starting with `-`, validates URL scheme and ref, uses `--` before the clone URL, installs `.gr/LICENSE`, `.gr/NOTICE`, `.gr/THIRD_PARTY_NOTICES.md`.

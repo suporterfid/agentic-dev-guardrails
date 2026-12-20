@@ -87,8 +87,8 @@ Text alone can be ignored by an agent; the rules that matter most also have a de
 | Rule | Instruction | Permission / hook | Script / CI | Human gate |
 | --- | --- | --- | --- | --- |
 | R1 Show real output | AGENTS.md | — | `check.sh` RESULT line pasted in PR | PR review |
-| R2 No secrets | AGENTS.md, gr-security | deny reading `.env*`, `*.pem`, `secrets/` | gitleaks in `check.sh`, Trivy secret scan in CI, `brain-lint` | PR review |
-| R3 No prod, no push to main | AGENTS.md | deny `git push --force`, push to main; ask before any push | — | Branch protection |
+| R2 No secrets | AGENTS.md, gr-security | deny reading/editing `.env*` (any folder), `*.pem`, `*.key`, SSH keys, `secrets/`; `.gitignore` rules from sync | gitleaks in `check.sh`, Trivy secret scan in CI, `brain-lint` | PR review |
+| R3 No prod, no push to main | AGENTS.md | deny force-push and common push-to-main forms; ask before any push, package install or edit of CI/permission files | — | Branch protection |
 | R4 Don't weaken tests | AGENTS.md, gr-testing | — | CI runs the suite | `gr-review` red flags |
 | R5 Ask before dependencies | AGENTS.md, gr-security | ask before `npm/pip/composer install` | CVE scan in CI | PR review |
 | R6 No real customer data | AGENTS.md, gr-privacy | — | `brain-lint` (CPF pattern) | PR review |
@@ -96,6 +96,8 @@ Text alone can be ignored by an agent; the rules that matter most also have a de
 | R8 Only what was asked | AGENTS.md | — | — | `gr-review` scope check |
 | R9 Stop when unsure | AGENTS.md | — | — | — |
 | R10 Explicit final state | AGENTS.md, gr-finish | — | `brain-required` on feat/fix PRs | PR template |
+
+Permission limits: Claude Code `Read`/`Edit` deny rules cover its file tools, not every shell command (an allowed `rg` or `cat` can still read a file), and `.claude/settings.json`/`opencode.json` are seeded once: after updating, copy new rules from this repo by hand. Secret scanning in CI stays the backstop.
 
 ## Token-efficiency design
 
