@@ -29,8 +29,11 @@ while IFS= read -r f; do
 done < <(find "$B" -name '*.md' -type f | sort)
 
 SECRET_RE='(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|(password|passwd|secret|api[_-]?key|token)[[:space:]]*[:=][[:space:]]*[^[:space:]<{]{6,})'
-if grep -rnIiE "$SECRET_RE" "$B" --exclude-dir=_templates; then err "possible secret in brain/ (lines above)"; fi
-if grep -rnIE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' "$B"; then err "possible CPF in brain/ (lines above)"; fi
+# Print file:line only, never the matching text, so a leak is not republished in CI logs.
+hits="$(grep -rnIiE "$SECRET_RE" "$B" --exclude-dir=_templates | cut -d: -f1,2)"
+if [ -n "$hits" ]; then printf '%s\n' "$hits"; err "possible secret in brain/ at the lines above (content hidden)"; fi
+hits="$(grep -rnIE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' "$B" | cut -d: -f1,2)"
+if [ -n "$hits" ]; then printf '%s\n' "$hits"; err "possible CPF in brain/ at the lines above (content hidden)"; fi
 
 if [ "$ERR" = 0 ]; then
   if [ "$WARN" = 1 ]; then echo "brain-lint: OK (with warnings)"; else echo "brain-lint: OK"; fi
